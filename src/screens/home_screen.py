@@ -8,6 +8,7 @@ from src.databases.db import (
     register_citizen,
     register_officer,
 )
+from src.databases.grievances import load_departments
 from src.utils.translations import get_translation
 
 LANGUAGES = ["English", "मराठी", "हिंदी", "తెలుగు"]
@@ -19,21 +20,23 @@ HERO_IMAGE = Path("assets/citizens.jpg")
 FORM_TEXT = {
     "English": {"nav": "Login / Register", "heading": "Login or Register", "sub": "Choose Citizen or Officer to continue",
         "login": "Login", "register": "Register", "name": "Full name", "email": "Email",
-                "password": "Password", "logout": "Logout", "department": "Department",
+                "password": "Password", "logout": "Logout", "department": "Department", "officer_id": "Officer ID",
                 "logged_in": "Logged in as"},
     "मराठी": {"nav": "लॉगिन / नोंदणी", "heading": "लॉगिन किंवा नोंदणी करा", "sub": "पुढे जाण्यासाठी नागरिक किंवा अधिकारी निवडा",
         "login": "लॉगिन", "register": "नोंदणी", "name": "पूर्ण नाव", "email": "ईमेल",
-              "password": "पासवर्ड", "logout": "लॉगआउट", "department": "विभाग",
+              "password": "पासवर्ड", "logout": "लॉगआउट", "department": "विभाग", "officer_id": "अधिकारी आयडी",
               "logged_in": "लॉगिन केलेले"},
     "हिंदी": {"nav": "लॉगिन / पंजीकरण", "heading": "लॉगिन या पंजीकरण करें", "sub": "आगे बढ़ने के लिए नागरिक या अधिकारी चुनें",
         "login": "लॉगिन", "register": "पंजीकरण", "name": "पूरा नाम", "email": "ईमेल",
-              "password": "पासवर्ड", "logout": "लॉगआउट", "department": "विभाग",
+              "password": "पासवर्ड", "logout": "लॉगआउट", "department": "विभाग", "officer_id": "अधिकारी आईडी",
               "logged_in": "लॉगिन किया है"},
     "తెలుగు": {"nav": "లాగిన్ / నమోదు", "heading": "లాగిన్ లేదా నమోదు చేయండి", "sub": "కొనసాగడానికి పౌరుడు లేదా అధికారిని ఎంచుకోండి",
         "login": "లాగిన్", "register": "నమోదు", "name": "పూర్తి పేరు", "email": "ఇమెయిల్",
-               "password": "పాస్‌వర్డ్", "logout": "లాగౌట్", "department": "విభాగం",
+               "password": "పాస్‌వర్డ్", "logout": "లాగౌట్", "department": "విభాగం", "officer_id": "అధికారి ఐడి",
                "logged_in": "లాగిన్ అయినవారు"},
 }
+
+ADMIN_NAV = {"English": "Admin", "मराठी": "अ‍ॅडमिन", "हिंदी": "एडमिन", "తెలుగు": "అడ్మిన్"}
 
 CSS = """
 <style>
@@ -239,12 +242,14 @@ def portal_card(t, prefix, role, pill_class, icon):
                 email = st.text_input(f["email"], key=f"{role}_reg_email")
                 password = st.text_input(f["password"], type="password", key=f"{role}_reg_password")
                 if is_officer:
-                    department = st.text_input(f["department"], key="officer_reg_department")
+                    department = st.selectbox(f["department"], list(load_departments()), key="officer_reg_department")
+                if is_officer:
+                    officer_id = st.text_input(f["officer_id"], key="officer_reg_id")
                 submitted = st.form_submit_button(f["register"], width="stretch")
 
             if submitted:
                 if is_officer:
-                    result = register_officer(full_name, email, password, department)
+                    result = register_officer(full_name, email, password, department, officer_id)
                 else:
                     result = register_citizen(full_name, email, password)
                 (st.success if result["success"] else st.error)(result["message"])
@@ -260,8 +265,8 @@ def home_screen():
     strip = st.empty()
 
     # -------------------- TOP NAVIGATION --------------------
-    nav1, nav2, nav3, nav4, nav5 = st.columns(
-        [2.7, 0.8, 0.9, 0.8, 1.15], vertical_alignment="center"
+    nav1, nav2, nav3, nav4, nav_admin, nav5 = st.columns(
+        [2.3, 0.7, 0.8, 1.1, 1.1, 1.15], vertical_alignment="center"
     )
 
     with nav5:
@@ -301,6 +306,9 @@ def home_screen():
     ):
         with column:
             render_html(f'<a class="nav-link" href="#{anchor}" target="_self">{label}</a>')
+
+    with nav_admin:
+        render_html(f'<a class="nav-link" href="/admin" target="_self">{ADMIN_NAV.get(st.session_state["ui_lang"], "Admin")}</a>')
 
     # -------------------- HERO --------------------
     render_html(f"""
