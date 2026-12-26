@@ -94,7 +94,7 @@ def submit(user: dict, draft: dict):
         st.error(f"Could not submit: {e}")
         return
     # Real-world action: alert the demo officer (mentor) on WhatsApp
-    with step(trace_id, "whatsapp-notification", "tool") as s:
+    with step(trace_id, "alert-notification", "tool") as s:
         sent, info = send_alert(message_for(number, draft))  # alert 1: this complaint (urgent if HIGH/CRITICAL)
         s.update(output={"accepted": sent, "info": info, "urgent": draft["urgency"] in ("HIGH", "CRITICAL")})
     # Alert 2: 3 or more different citizens, same problem and place. Sent once per cluster.
