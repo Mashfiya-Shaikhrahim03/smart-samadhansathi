@@ -1,34 +1,29 @@
-# Frontend (use a recent version: voice input needs st.audio_input)
+# Frontend (voice input needs st.audio_input)
 streamlit
 
-# Backend API
-fastapi
-uvicorn
-
-# Data validation and settings
-pydantic
-python-dotenv
+# Data handling and image verification
 pandas
+numpy
+pillow
+python-dotenv
 
 # LLM and speech-to-text (main engine)
 groq
 
+# Google Gemini (backup LLM, attachment reading, embeddings)
+google-genai
+
 # Text-to-speech (main engine)
 edge-tts
 
-# Agent workflow and tracing
-langgraph
+# Observability / tracing
 langfuse
-
-# Embeddings and clustering (installs PyTorch, large download)
-sentence-transformers
-scikit-learn
 
 # Database and auth
 supabase
 
-# Telegram alerts and Bhashini calls (speech-to-text backup)
+# Telegram alerts and HTTP calls
 requests
 
-# Development
+# Testing
 pytest

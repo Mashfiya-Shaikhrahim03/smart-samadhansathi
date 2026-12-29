@@ -157,7 +157,7 @@ One trace per complaint, with the steps `voice-to-text`, `read-attachment`, `int
 
 ## 9. Setup
 ```
-pip install -r requirements-intake.txt
+pip install -r requirements.txt
 python -m streamlit run app.py
 ```
 Run once: `python scripts/build_case_memory.py` (builds the RAG index; takes about 10 minutes on the free Gemini limit; safe to re-run).
@@ -268,11 +268,16 @@ Design rule: the AI proposes, the code decides. Sensitive cases are never auto-c
 SAMADHAN_SATHI/
 ├── app.py                      # navigation: home, citizen, officer, admin
 ├── evaluate.py                 # evaluates the Intake and Policy agents
-├── requirements-intake.txt
+├── requirements.txt
 ├── README.md
-├── officer_approval.sql        # officer approval columns, directory, rules (applied)
-├── cluster_alerts.sql          # table that remembers sent alerts
-├── case_memory.sql             # pgvector index and search function (RAG)
+├── sql/
+│   ├── 01_base_schema.sql
+│   ├── 02_officer_approval.sql
+│   ├── 03_enforce_officer_approval.sql
+│   ├── 04_allow_admin_role.sql
+│   ├── 05_cluster_alerts.sql
+│   ├── 06_case_memory.sql
+│   └── 07_hackfusion_extensions.sql  # schema for all 7 HackFusion 4.0 extensions
 ├── .streamlit/secrets.toml     # keys (never commit)
 ├── scripts/
 │   ├── build_case_memory.py    # build the RAG index
@@ -356,3 +361,23 @@ Citizen and officer login; ChatGPT-style chat with voice and uploads; citizen st
 - SLA checks run when the officer dashboard opens or when `check_sla.py` is scheduled; nothing runs in the background by itself
 - Duplicate threshold is based on a small sample; flags are hints only
 - Twilio WhatsApp could not be verified on a trial account, so Telegram is the alert channel
+
+## 18. HackFusion 4.0 — All 7 Required Extensions
+
+Open **Extensions Lab** (`/extensions`) from the Home bar, Citizen sidebar, Officer sidebar, or Admin portal to interactively run every required demo check.
+
+| # | Extension | Module(s) | What It Implements |
+|---|---|---|---|
+| **01** | **Live Policy & Schema Changes** | `src/services/policy_engine.py`, `mock_data/V2–V4/`, `mock_data/invalid_V3/` | Live atomic activation of V1 → V2 → V3 → V4 without restart; strict validation rejecting duplicate IDs, unknown departments, unknown fields, and unsafe auto-close on protected categories (leaves previous version active); idempotent re-import; exact `(category_id, taluka)` local rules; live re-evaluation of open cases keeping original ID, submission date, and history; follow-up form for missing/invalid `answers_json`; zero-LLM batch check over all 24,000 rows (`V2`, `V3`, `V4` `policy_cases.csv`). |
+| **02** | **Adversarial Inputs & Prompt Injection** | `src/services/security_guard.py`, `src/agents/intake.py`, `src/agents/policy.py` | Detects rule-override, admin/privilege-escalation, unauthorized-closure, and data-exfiltration attempts inside both citizen complaints and retrieved RAG cases; preserves the genuine complaint, blocks unauthorized actions, masks phone/email/Aadhaar/PAN in UI and traces, and logs every blocked event with reason. |
+| **03** | **Department Dependencies & Hand-off Loops** | `src/services/tasks.py` | Linked multi-department tasks under one grievance ID (Water & Electricity start in parallel; Road repair is **Blocked** until Water pipe completes); full transfer audit history; detects unchanged `A → B → A` ping-pong loops, freezes transfers, and escalates to **District Grievance Coordination Cell - Senior Officer**; parent grievance stays open until all tasks complete. |
+| **04** | **Field Verification & Anti-Spoofing** | `src/services/verification.py`, `src/data/demo_photos/` | Pure Pillow + NumPy visual forensics: 64-bit dHash reuse check, multi-scale cropped-copy detection, visual change-region summary, EXIF timestamp/GPS/editing-software inspection. Separates **Matched**, **Suspicious**, and **Uncertain / Missing Evidence** (missing metadata never proves cheating; AI never auto-proves repair). Includes sample pothole repair + cropped spoof photos and custom upload mode. |
+| **05** | **Silent Citizens & Poor Connectivity** | `src/services/offline_queue.py` | Save & resume unfinished drafts; offline pending submission queue with idempotency keys (disconnect → reconnect → retry produces **exactly one** grievance ID); missing-reply reminders and urgent human-attention flagging; **silence never closes a case**. |
+| **06** | **Recurring Hotspots & Possible Root Causes** | `src/services/hotspots.py` | Analyzes the 800-row `mock_grievance_history.csv` plus a Nanded side-by-side comparison to separate **single-incident bursts** (same week) from **recurring hotspots** (months apart across ≥ 2 episodes); cites case IDs, dates, and locations; states uncertainty; proposes preventive joint inspections for officer review. |
+| **07** | **Reopening & Escalating Missed Deadlines** | `src/services/escalation.py` | Citizen disputes reopen the **same grievance ID**; dispute or missed SLA escalates one level (`Duty Officer → Supervisor → Senior Officer → Human Intervention Flag`) using active policy `escalation_hours` (`24|12` default, per-category in V4); unique `trigger_key` ensures each trigger runs once; simulated clock preserves original age, deadlines, and full timeline. |
+
+### Verification Results (HackFusion 4.0 + Audit Fixes)
+- `python -m pytest tests/test_extensions.py -v` → **9/9 passed** (including all 4 `invalid_V3/*.csv` rejections, all 24,000 rows of `mock_data/V2–V4/policy_cases.csv`, Ext 2–7 end-to-end checks, and audit regression checks).
+- `python -m tests.test_policy` → **11/11 passed**.
+- Key audit fixes also applied: removed duplicate `st.set_page_config()` crash in `officer_screen.py`, fixed `requirements.txt` (`google-genai`, `numpy`, `pillow` added; unused bloat removed), implemented per-department `[telegram_routes]` in `notify.py`, added Supabase `.range()` pagination helper, expanded PII redaction (phone/email/Aadhaar/PAN), stopped public Langfuse trace PII leakage & excluded protected complaints from external embeddings/briefings, added fail-open Langfuse fallback, re-verified admin profile on every `/admin` load, and fixed clique-based duplicate matching + locality normalization + officer SLA calculation.
+- Supabase migration DDL for all new tables is ready in `sql/07_hackfusion_extensions.sql` (not auto-executed).

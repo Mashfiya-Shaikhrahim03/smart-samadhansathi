@@ -183,6 +183,7 @@ def render_html(code):
     st.markdown(clean, unsafe_allow_html=True)
 
 
+@st.cache_data(ttl=3600)
 def hero_style():
     """Return an inline background style, or nothing if the photo is missing."""
     if not HERO_IMAGE.is_file():
@@ -265,8 +266,8 @@ def home_screen():
     strip = st.empty()
 
     # -------------------- TOP NAVIGATION --------------------
-    nav1, nav2, nav3, nav4, nav_admin, nav5 = st.columns(
-        [2.3, 0.7, 0.8, 1.1, 1.1, 1.15], vertical_alignment="center"
+    nav1, nav2, nav3, nav4, nav_ext, nav_admin, nav5 = st.columns(
+        [2.1, 0.65, 0.7, 1.05, 1.15, 0.85, 1.1], vertical_alignment="center"
     )
 
     with nav5:
@@ -307,8 +308,15 @@ def home_screen():
         with column:
             render_html(f'<a class="nav-link" href="#{anchor}" target="_self">{label}</a>')
 
+    with nav_ext:
+        if st.button("Extensions Lab", key="nav_extensions_btn"):
+            st.session_state["nav_target"] = "extensions"
+            st.rerun()
+
     with nav_admin:
-        render_html(f'<a class="nav-link" href="/admin" target="_self">{ADMIN_NAV.get(st.session_state["ui_lang"], "Admin")}</a>')
+        if st.button(ADMIN_NAV.get(st.session_state["ui_lang"], "Admin"), key="nav_admin_btn"):
+            st.session_state["nav_target"] = "admin"
+            st.rerun()
 
     # -------------------- HERO --------------------
     render_html(f"""

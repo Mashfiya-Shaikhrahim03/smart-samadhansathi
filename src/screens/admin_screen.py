@@ -4,7 +4,13 @@ import streamlit as st
 from src.databases.db import login_admin, register_admin
 from src.databases.grievances import load_departments
 from src.databases.officers import (
-    add_directory_record, check_officer, list_officers, officer_records, remove_directory_record, set_approval,
+    add_directory_record,
+    check_officer,
+    get_profile,
+    list_officers,
+    officer_records,
+    remove_directory_record,
+    set_approval,
 )
 
 CSS = """
@@ -74,8 +80,8 @@ def logged_in() -> bool:
 def change(officer_id: str, status: str):
     try:
         set_approval(officer_id, status)
-    except Exception:
-        st.session_state["admin_error"] = "Could not update. This Officer ID may already belong to an approved account."
+    except Exception as e:
+        st.session_state["admin_error"] = f"Could not update approval status: {str(e)[:140]}"
 
 
 def officer_row(officer: dict, actions: list, records: dict):
@@ -113,8 +119,15 @@ def official_list(records: dict):
             info, button = st.columns([5, 1], vertical_alignment="center")
             info.markdown(f"**{record['officer_id']}** · {record['full_name']}")
             info.caption(record["department"])
-            button.button("Remove", key=f"dir_remove_{record['officer_id']}", width="stretch",
-                          on_click=remove_directory_record, args=(record["officer_id"],))
+            if st.session_state.get("confirm_dir_remove") == record["officer_id"]:
+                if button.button("Confirm Delete", key=f"dir_conf_{record['officer_id']}", width="stretch", type="primary"):
+                    remove_directory_record(record["officer_id"])
+                    st.session_state.pop("confirm_dir_remove", None)
+                    st.rerun()
+            else:
+                if button.button("Remove", key=f"dir_remove_{record['officer_id']}", width="stretch"):
+                    st.session_state["confirm_dir_remove"] = record["officer_id"]
+                    st.rerun()
 
 
 def admin_screen():
@@ -127,9 +140,19 @@ def admin_screen():
         unsafe_allow_html=True)
     if not logged_in():
         return
-    st.caption(f"Logged in as {st.session_state['admin_user']['full_name']}")
-    if st.button("Log out of admin"):
+    # Re-verify admin account on every run so demotion/revocation takes effect immediately
+    admin_profile = get_profile(st.session_state["admin_user"]["id"])
+    if not admin_profile or admin_profile["role"] != "admin" or admin_profile.get("approval_status") != "approved":
         st.session_state.pop("admin_user", None)
+        st.error("This admin session is no longer valid. Please log in again.")
+        return
+    st.caption(f"Logged in as {admin_profile['full_name']}")
+    ac1, ac2 = st.columns([1, 1])
+    if ac1.button("Log out of admin"):
+        st.session_state.pop("admin_user", None)
+        st.rerun()
+    if ac2.button("Open Live Policy & Extensions Lab"):
+        st.session_state["nav_target"] = "extensions"
         st.rerun()
 
     flash = st.session_state.pop("admin_flash", None)

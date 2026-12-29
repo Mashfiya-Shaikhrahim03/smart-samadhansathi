@@ -1,7 +1,7 @@
 """Policy agent: may this case be handled automatically, or must a person review it?
 
 Plain code, not AI, so the rules cannot be talked around by a complaint's wording.
-The Grievance Category Master is the source of truth.
+The active Grievance Category Master (+ local_rules when provided) is the source of truth.
 """
 
 THRESHOLD = 0.80
@@ -27,11 +27,15 @@ def decide(draft: dict, categories: dict) -> dict:
          "High or critical urgency"),
         (f"confidence at least {THRESHOLD}", confidence >= THRESHOLD,
          f"Confidence {confidence:.2f} is below {THRESHOLD}"),
+        ("no adversarial flags", not draft.get("security_flagged"),
+         "Adversarial/prompt-injection instruction detected — routed to human review"),
+        ("no local review override", not draft.get("local_require_review"),
+         "Active local rule requires human review"),
     ]
     failed = [reason for _, passed, reason in checks if not passed]
     return {
         "decision": "HUMAN_REVIEW" if failed else "AUTO_RESOLVE",
-        "reason": "; ".join(failed) if failed else "Safe, routine case allowed by the category sheet",
+        "reason": "; ".join(failed) if failed else "Safe, routine case allowed by the active policy",
         "confidence": confidence,
         "checks": {rule: passed for rule, passed, _ in checks},
     }
@@ -39,8 +43,14 @@ def decide(draft: dict, categories: dict) -> dict:
 
 def apply(draft: dict, verdict: dict) -> dict:
     """Add the decision to the complaint. The AI never marks a case Resolved or Closed."""
-    result = {**draft, "decision": verdict["decision"], "decision_reason": verdict["reason"],
-              "confidence": verdict["confidence"], "status": "Submitted", "resolution_text": None}
+    result = {
+        **draft,
+        "decision": verdict["decision"],
+        "decision_reason": verdict["reason"],
+        "confidence": verdict["confidence"],
+        "status": "Submitted",
+        "resolution_text": None,
+    }
     if verdict["decision"] == "AUTO_RESOLVE":
         result["status"] = "In Progress"
         result["resolution_text"] = (

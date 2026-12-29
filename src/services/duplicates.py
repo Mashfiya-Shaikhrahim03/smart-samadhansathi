@@ -1,81 +1,123 @@
 """Possible duplicates by MEANING + place + time.
 
 Two open complaints are possible duplicates when they are in the same locality and district, were filed within
-7 days of each other and their texts mean nearly the same thing (embedding similarity). This works even when the
-AI picked different categories for them. Nothing is merged or hidden: each complaint keeps its own Grievance ID.
+7 days of each other and their texts mean nearly the same thing (embedding similarity).
+Sensitive / identity-hiding complaints are excluded so confidential text is never sent to external embeddings.
+Uses direct pairwise checks (cliques) instead of transitive chaining so unrelated reports never merge across 14 days.
 """
-from datetime import datetime, timedelta
+from collections import OrderedDict
+from datetime import datetime, timedelta, timezone
 
+import numpy as np
+
+from src.services.grouping import normalize_locality
 from src.services.memory import embed, hide_contact
 
 OPEN = ("Submitted", "In Progress")
-SIMILARITY = 0.92       # tuned with scripts/test_duplicates.py on real Gemini scores (10 pairs, 4 languages):
-                        # same issue 0.93-0.98 (one Hinglish pair 0.89), different issues up to 0.91
-TASK = "SEMANTIC_SIMILARITY"  # the embedding mode that separated the pairs best
+SIMILARITY = 0.92
+TASK = "SEMANTIC_SIMILARITY"
 WINDOW = timedelta(days=7)
-MAX_COMPLAINTS = 60     # newest open complaints checked per run (keeps API use small)
+MAX_COMPLAINTS = 60
+MAX_CACHE = 500
 
-_VECTORS: dict = {}     # text -> vector, so a complaint is embedded only once while the app runs
+_VECTORS: OrderedDict[str, list[float]] = OrderedDict()
 
 
 def _time(value: str) -> datetime:
-    return datetime.fromisoformat(value.replace("Z", "+00:00"))
+    dt = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
 
 
 def _text(row: dict) -> str:
-    return f"{hide_contact(row['complaint_text'])} Location: {row['locality']}"
+    return f"{hide_contact(row['complaint_text'])} Location: {row['locality']}, {row.get('district') or ''}"
 
 
-def _vectors(texts: list, embedder) -> list:
+def _vectors(texts: list, embedder) -> np.ndarray:
     missing = [t for t in dict.fromkeys(texts) if t not in _VECTORS]
     for start in range(0, len(missing), 50):
         part = missing[start:start + 50]
-        _VECTORS.update(zip(part, embedder(part, TASK)))
-    return [_VECTORS[t] for t in texts]
+        for text, vec in zip(part, embedder(part, TASK)):
+            _VECTORS[text] = vec
+            _VECTORS.move_to_end(text)
+        while len(_VECTORS) > MAX_CACHE:
+            _VECTORS.popitem(last=False)
+    for t in texts:
+        if t in _VECTORS:
+            _VECTORS.move_to_end(t)
+    return np.array([_VECTORS[t] for t in texts], dtype=float)
 
 
-def find_duplicates(rows: list, embedder=embed, threshold: float = SIMILARITY) -> list:
-    """Groups of 2 or more possible duplicates: [{"ids", "similarity" (weakest link), "locality", "district"}].
+def _is_protected(row: dict, categories: dict | None) -> bool:
+    if not categories:
+        return False
+    cat = categories.get(row.get("category_id")) or {}
+    return bool(cat.get("sensitive") or cat.get("identity_hiding"))
+
+
+def find_duplicates(rows: list, embedder=embed, threshold: float = SIMILARITY,
+                    categories: dict | None = None) -> list:
+    """Groups of 2+ direct-match possible duplicates: [{"ids", "similarity", "locality", "district"}].
     Returns [] if the embedding service fails, so the dashboard never breaks."""
-    pool = [r for r in rows if r["status"] in OPEN and r.get("locality")]
+    pool = [
+        r for r in rows
+        if r.get("status") in OPEN and r.get("locality") and not _is_protected(r, categories)
+    ]
     pool = sorted(pool, key=lambda r: r["created_at"], reverse=True)[:MAX_COMPLAINTS]
     if len(pool) < 2:
         return []
     try:
-        vectors = _vectors([_text(r) for r in pool], embedder)
+        mat = _vectors([_text(r) for r in pool], embedder)
     except Exception:
         return []
 
-    parent = list(range(len(pool)))
+    sims = mat @ mat.T
+    times = [_time(r["created_at"]) for r in pool]
+    places = [((r.get("district") or "").strip().lower(), normalize_locality(r["locality"])) for r in pool]
 
-    def root(i):
-        while parent[i] != i:
-            parent[i] = parent[parent[i]]
-            i = parent[i]
-        return i
-
-    weakest = {}
+    # Build adjacency graph only for valid direct pairs (same place, <=7d, >=threshold)
+    adj: dict[int, set[int]] = {i: set() for i in range(len(pool))}
+    edge_sim: dict[tuple[int, int], float] = {}
     for i in range(len(pool)):
-        for j in range(i + 1, len(pool)):
-            a, b = pool[i], pool[j]
-            if (a.get("district"), a["locality"].strip().lower()) != (b.get("district"), b["locality"].strip().lower()):
-                continue
-            if abs(_time(a["created_at"]) - _time(b["created_at"])) > WINDOW:
-                continue
-            similarity = sum(x * y for x, y in zip(vectors[i], vectors[j]))
-            if similarity >= threshold:
-                parent[root(i)] = root(j)
-                weakest[(i, j)] = similarity
-
-    groups = {}
-    for i in range(len(pool)):
-        groups.setdefault(root(i), []).append(i)
-    found = []
-    for members in groups.values():
-        if len(members) < 2:
+        if not places[i][0]:
             continue
-        links = [s for (i, j), s in weakest.items() if i in members and j in members]
-        first = pool[members[0]]
-        found.append({"ids": sorted(pool[i]["id"] for i in members), "similarity": min(links),
-                      "locality": first["locality"], "district": first.get("district")})
+        for j in range(i + 1, len(pool)):
+            if places[i] != places[j]:
+                continue
+            if abs(times[i] - times[j]) > WINDOW:
+                continue
+            s = float(sims[i, j])
+            if s >= threshold:
+                adj[i].add(j)
+                adj[j].add(i)
+                edge_sim[(i, j)] = s
+
+    # Form complete cliques greedily so every pair inside a group satisfies place, window, and threshold
+    visited: set[int] = set()
+    found = []
+    for i in range(len(pool)):
+        if i in visited or not adj[i]:
+            continue
+        group = [i]
+        candidates = sorted(adj[i], key=lambda j: edge_sim.get((min(i, j), max(i, j)), 0.0), reverse=True)
+        for cand in candidates:
+            if cand in visited:
+                continue
+            if all(cand in adj[m] for m in group):
+                group.append(cand)
+        if len(group) < 2:
+            continue
+        for m in group:
+            visited.add(m)
+        pair_sims = [
+            edge_sim[(min(a, b), max(a, b))]
+            for idx, a in enumerate(group)
+            for b in group[idx + 1:]
+        ]
+        first = pool[group[0]]
+        found.append({
+            "ids": sorted(pool[m]["id"] for m in group),
+            "similarity": min(pair_sims),
+            "locality": first["locality"],
+            "district": first.get("district"),
+        })
     return found
