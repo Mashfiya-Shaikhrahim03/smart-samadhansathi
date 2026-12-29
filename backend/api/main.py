@@ -161,6 +161,7 @@ async def auth_and_nocache_middleware(request: Request, call_next):
         # Admin-only endpoints
         admin_only = (
             path.startswith("/api/v1/admin/officers")
+            or path.startswith("/api/v1/admin/users")
             or path.startswith("/api/v1/admin/directory")
             or path.startswith("/api/v1/policy/activate")
             or path.startswith("/api/v1/policy/test-invalid")
@@ -229,13 +230,22 @@ class LoginReq(BaseModel):
 
 
 class RegisterReq(BaseModel):
-    role: str
+    role: str = "citizen"
     full_name: str
     email: str
     password: str
     department: str | None = None
     officer_id: str | None = None
     setup_key: str | None = None
+
+
+class AdminCreateUserReq(BaseModel):
+    role: str  # "officer" or "admin"
+    full_name: str
+    email: str
+    password: str
+    department: str | None = None
+    officer_id: str | None = None
 
 
 class IntakeReq(BaseModel):
@@ -412,43 +422,38 @@ def login(req: LoginReq, response: Response):
 
 @app.post("/api/v1/auth/register")
 def register(req: RegisterReq):
-    if req.role not in ("citizen", "officer", "admin"):
-        raise HTTPException(400, "Invalid role")
+    # Public self-registration is strictly restricted to Citizens.
+    # Staff (Officer) and Administrator accounts may ONLY be created by the Main Admin.
+    if (req.role or "").strip().lower() != "citizen":
+        raise HTTPException(
+            status_code=403,
+            detail="Public self-registration is only available for Citizens. Officer (staff) and Administrator accounts are created exclusively by the Main Admin.",
+        )
     if not req.full_name.strip() or not req.email.strip() or len(req.password) < 8:
         return {"success": False, "message": "Full name, email, and password (8+ characters) are required."}
-
-    if req.role == "admin":
-        expected = str(get_secret("ADMIN_SETUP_KEY") or "")
-        if len(expected) < 10:
-            return {"success": False, "message": "ADMIN_SETUP_KEY is not configured (minimum 10 characters)."}
-        if not hmac.compare_digest((req.setup_key or "").encode(), expected.encode()):
-            return {"success": False, "message": "Invalid admin setup key."}
-
-    if req.role == "officer" and (not req.officer_id or not req.department):
-        return {"success": False, "message": "Officer ID and Department are required."}
 
     sb = _supabase()
     if not sb:
         return {"success": False, "message": "Supabase is not configured."}
     try:
-        res = sb.auth.admin.create_user({"email": req.email.strip().lower(), "password": req.password, "email_confirm": True})
+        email = req.email.strip().lower()
+        res = sb.auth.admin.create_user({"email": email, "password": req.password, "email_confirm": True})
         uid = res.user.id
         profile = {
             "id": uid,
             "full_name": req.full_name.strip(),
-            "email": req.email.strip().lower(),
-            "role": req.role,
-            "department": req.department if req.role == "officer" else "Citizen",
-            "officer_id": (req.officer_id or "").strip().upper() if req.role == "officer" else None,
-            "approval_status": "pending" if req.role == "officer" else "approved",
+            "email": email,
+            "role": "citizen",
+            "department": "Citizen",
+            "officer_id": None,
+            "approval_status": "approved",
         }
         try:
             sb.table("user_profiles").insert(profile).execute()
         except Exception as inner:
             sb.auth.admin.delete_user(uid)
             return {"success": False, "message": f"Profile error: {str(inner)[:140]}"}
-        msg = "Officer request submitted. You can log in after administrator approval." if req.role == "officer" else "Account created. You may sign in now."
-        return {"success": True, "message": msg}
+        return {"success": True, "message": "Citizen account created. You may sign in now."}
     except Exception as e:
         return {"success": False, "message": f"Registration failed: {str(e)[:140]}"}
 
@@ -739,13 +744,78 @@ def admin_analytics():
 def admin_officers():
     sb = _supabase()
     if not sb:
-        return {"configured": False, "officers": [], "directory": []}
+        return {"configured": False, "officers": [], "staff": [], "directory": []}
     try:
-        officers = sb.table("user_profiles").select("id, full_name, email, department, officer_id, approval_status, created_at").eq("role", "officer").order("created_at", desc=True).execute().data
+        staff = sb.table("user_profiles").select("id, full_name, email, role, department, officer_id, approval_status, created_at").in_("role", ["officer", "admin"]).order("created_at", desc=True).execute().data
+        officers = [u for u in staff if u.get("role") == "officer"]
         directory = sb.table("officer_directory").select("*").execute().data
-        return {"configured": True, "officers": officers, "directory": directory}
+        return {"configured": True, "officers": officers, "staff": staff, "directory": directory}
     except Exception as e:
-        return {"configured": False, "error": str(e)[:140], "officers": [], "directory": []}
+        return {"configured": False, "error": str(e)[:140], "officers": [], "staff": [], "directory": []}
+
+
+@app.post("/api/v1/admin/users")
+def admin_create_user(req: AdminCreateUserReq, request: Request):
+    """Main Admin endpoint to create Officer (staff) or Admin accounts directly."""
+    role = (req.role or "").strip().lower()
+    if role not in ("officer", "admin"):
+        raise HTTPException(400, "Admin provisioning only supports 'officer' or 'admin' roles.")
+    full_name = (req.full_name or "").strip()
+    email = (req.email or "").strip().lower()
+    if not full_name or not email or len(req.password or "") < 8:
+        raise HTTPException(400, "Full name, email, and password (8+ characters) are required.")
+
+    officer_id = None
+    department = "Administration"
+    if role == "officer":
+        officer_id = (req.officer_id or "").strip().upper()
+        department = (req.department or "").strip()
+        if not officer_id or not department:
+            raise HTTPException(400, "Officer ID and Department are required for Officer accounts.")
+
+    sb = _supabase()
+    if not sb:
+        raise HTTPException(503, "Supabase is not configured.")
+    try:
+        res = sb.auth.admin.create_user({"email": email, "password": req.password, "email_confirm": True})
+        uid = res.user.id
+        profile = {
+            "id": uid,
+            "full_name": full_name,
+            "email": email,
+            "role": role,
+            "department": department,
+            "officer_id": officer_id,
+            "approval_status": "approved",
+        }
+        try:
+            sb.table("user_profiles").insert(profile).execute()
+            if role == "officer" and officer_id:
+                sb.table("officer_directory").upsert(
+                    {"officer_id": officer_id, "full_name": full_name, "department": department}
+                ).execute()
+        except Exception as inner:
+            sb.auth.admin.delete_user(uid)
+            raise HTTPException(400, f"Profile creation error: {str(inner)[:160]}")
+
+        creator = getattr(request.state, "user", {}).get("email", "main_admin")
+        return {
+            "success": True,
+            "message": f"{role.capitalize()} account created and approved for {email} by {creator}.",
+            "user": {
+                "id": str(uid),
+                "full_name": full_name,
+                "email": email,
+                "role": role,
+                "department": department,
+                "officer_id": officer_id,
+                "approval_status": "approved",
+            },
+        }
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(400, f"Account creation failed: {str(e)[:160]}")
 
 
 @app.post("/api/v1/admin/officers/{user_id}/approval")

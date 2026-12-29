@@ -119,17 +119,24 @@ function toggleAuthMode(mode) {
   authMode = mode;
   const isReg = mode === 'register';
   document.getElementById('register-fields').classList.toggle('hidden', !isReg);
-  document.getElementById('auth-submit-btn').querySelector('span').textContent = isReg ? 'Create Account & Enter' : 'Sign In to Dashboard';
+  document.getElementById('auth-role-picker')?.classList.toggle('hidden', isReg);
+  document.getElementById('citizen-only-notice')?.classList.toggle('hidden', !isReg);
+  if (isReg) {
+    authRole = 'Citizen';
+  }
+  document.getElementById('auth-submit-btn').querySelector('span').textContent = isReg
+    ? 'Register Citizen Account'
+    : 'Sign In to Dashboard';
   document.getElementById('auth-tab-login').className = !isReg
     ? 'flex-1 py-2 rounded-xl text-xs font-bold bg-ink-950 text-cream-100 transition-all'
     : 'flex-1 py-2 rounded-xl text-xs font-bold text-ink-700 hover:text-ink-950 transition-all';
   document.getElementById('auth-tab-register').className = isReg
     ? 'flex-1 py-2 rounded-xl text-xs font-bold bg-ink-950 text-cream-100 transition-all'
     : 'flex-1 py-2 rounded-xl text-xs font-bold text-ink-700 hover:text-ink-950 transition-all';
-  updateRoleExtraFields();
 }
 
 function selectAuthRole(role) {
+  if (authMode === 'register') return; // Registration is strictly Citizen-only
   authRole = role;
   ['Citizen', 'Officer', 'Admin'].forEach(r => {
     const btn = document.getElementById(`role-btn-${r.toLowerCase()}`);
@@ -138,34 +145,31 @@ function selectAuthRole(role) {
       ? 'py-2.5 px-2 rounded-xl border-2 border-ink-950 bg-ink-950 text-cream-100 text-xs font-semibold'
       : 'py-2.5 px-2 rounded-xl border border-cream-300 bg-cream-100 text-ink-800 text-xs font-semibold hover:bg-cream-200';
   });
-  updateRoleExtraFields();
-}
-
-function updateRoleExtraFields() {
-  const isReg = authMode === 'register';
-  document.getElementById('officer-reg-fields')?.classList.toggle('hidden', !(isReg && authRole === 'Officer'));
-  document.getElementById('admin-reg-fields')?.classList.toggle('hidden', !(isReg && authRole === 'Admin'));
 }
 
 async function handleAuthSubmit(e) {
   e.preventDefault();
-  const payload = {
-    role: authRole.toLowerCase(),
-    email: document.getElementById('auth-email').value.trim(),
-    password: document.getElementById('auth-password').value,
-    full_name: document.getElementById('auth-name')?.value.trim() || '',
-    officer_id: document.getElementById('auth-officer-id')?.value.trim() || null,
-    department: document.getElementById('auth-dept')?.value || null,
-    setup_key: document.getElementById('auth-setup-key')?.value || null,
-  };
+  const isReg = authMode === 'register';
+  const payload = isReg
+    ? {
+        role: 'citizen',
+        email: document.getElementById('auth-email').value.trim(),
+        password: document.getElementById('auth-password').value,
+        full_name: document.getElementById('auth-name')?.value.trim() || '',
+      }
+    : {
+        role: authRole.toLowerCase(),
+        email: document.getElementById('auth-email').value.trim(),
+        password: document.getElementById('auth-password').value,
+      };
   try {
-    const endpoint = authMode === 'login' ? '/api/v1/auth/login' : '/api/v1/auth/register';
+    const endpoint = isReg ? '/api/v1/auth/register' : '/api/v1/auth/login';
     const res = await api(endpoint, { method: 'POST', body: payload });
     if (res.success) {
-      if (authMode === 'login') {
+      if (!isReg) {
         await enterWorkspace(res.user, 'Signed In');
       } else {
-        showToast('Account Created', res.message || 'Please sign in now.', 'green');
+        showToast('Citizen Account Created', res.message || 'Please sign in now.', 'green');
         toggleAuthMode('login');
       }
     } else {
@@ -592,9 +596,95 @@ function copyAuditJson() {
   showToast('Copied!', 'AI_SYSTEM audit log JSON copied.', 'green');
 }
 
-// ---------- MASTER DATA & WEBHOOKS ----------
+// ---------- MASTER DATA, STAFF PROVISIONING & WEBHOOKS ----------
+function toggleAdminNewRoleFields() {
+  const isOfficer = document.getElementById('adm-new-role')?.value === 'officer';
+  document.getElementById('adm-new-oid-wrap')?.classList.toggle('hidden', !isOfficer);
+  document.getElementById('adm-new-dept-wrap')?.classList.toggle('hidden', !isOfficer);
+}
+
+async function renderAdminStaffPanel() {
+  const panel = document.getElementById('admin-user-mgmt-panel');
+  if (!panel) return;
+  const isAdmin = currentUser?.role === 'admin';
+  panel.classList.toggle('hidden', !isAdmin);
+  if (!isAdmin) return;
+
+  toggleAdminNewRoleFields();
+  // Populate official department dropdown dynamically
+  try {
+    const dRes = await api('/api/v1/departments');
+    const deptSel = document.getElementById('adm-new-dept');
+    if (deptSel && (dRes.departments || []).length > 0) {
+      deptSel.innerHTML = dRes.departments
+        .map(d => `<option value="${esc(d.department_name || d)}">${esc(d.department_name || d)}</option>`)
+        .join('');
+    }
+  } catch {}
+
+  const tbody = document.getElementById('admin-staff-tbody');
+  if (!tbody) return;
+  try {
+    const data = await api('/api/v1/admin/officers');
+    const staff = data.staff || data.officers || [];
+    tbody.innerHTML = staff.length === 0
+      ? `<tr><td colspan="6" class="py-3 text-ink-600">${data.configured ? 'No staff/admin accounts found.' : esc(data.error || 'Supabase not configured.')}</td></tr>`
+      : staff.map(u => `
+        <tr>
+          <td class="py-2.5 pr-3 font-semibold text-ink-950">${esc(u.full_name)}</td>
+          <td class="py-2.5 px-3 font-mono text-ink-700">${esc(u.email)}</td>
+          <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-mono uppercase font-bold ${u.role === 'admin' ? 'bg-ink-950 text-cream-50' : 'bg-royal-100 text-ink-950 border border-ink-700/20'}">${esc(u.role)}</span></td>
+          <td class="py-2.5 px-3 text-ink-800">${esc(u.department || '—')}${u.officer_id ? ` <span class="font-mono text-[10px] text-ink-600">(${esc(u.officer_id)})</span>` : ''}</td>
+          <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold ${u.approval_status === 'approved' ? 'bg-signal-greenSoft text-signal-green' : u.approval_status === 'rejected' ? 'bg-signal-redSoft text-signal-red' : 'bg-signal-amberSoft text-signal-amber'}">${esc(u.approval_status)}</span></td>
+          <td class="py-2.5 pl-3">
+            ${u.role === 'officer' && u.approval_status !== 'approved'
+              ? `<button onclick="setOfficerApproval('${esc(u.id)}','approved')" class="px-2 py-1 rounded-lg bg-signal-green text-white text-[10px] font-semibold mr-1">Approve</button>`
+              : ''}
+            ${u.role === 'officer' && u.approval_status === 'pending'
+              ? `<button onclick="setOfficerApproval('${esc(u.id)}','rejected')" class="px-2 py-1 rounded-lg bg-signal-red text-white text-[10px] font-semibold">Reject</button>`
+              : (u.role === 'admin' ? '<span class="text-[10px] font-mono text-ink-600">Active</span>' : '')}
+          </td>
+        </tr>`).join('');
+  } catch (err) {
+    tbody.innerHTML = `<tr><td colspan="6" class="py-3 text-signal-red">${esc(err.message)}</td></tr>`;
+  }
+}
+
+async function handleAdminCreateUser(e) {
+  e.preventDefault();
+  const role = document.getElementById('adm-new-role').value;
+  const body = {
+    role,
+    full_name: document.getElementById('adm-new-name').value.trim(),
+    email: document.getElementById('adm-new-email').value.trim(),
+    password: document.getElementById('adm-new-password').value,
+    officer_id: role === 'officer' ? document.getElementById('adm-new-officer-id').value.trim() : null,
+    department: role === 'officer' ? document.getElementById('adm-new-dept').value : 'Administration',
+  };
+  try {
+    const res = await api('/api/v1/admin/users', { method: 'POST', body });
+    showToast('Official Account Created', res.message || 'Created & approved.', 'green');
+    document.getElementById('admin-create-user-form').reset();
+    toggleAdminNewRoleFields();
+    await renderAdminStaffPanel();
+  } catch (err) {
+    showToast('Creation Failed', err.message, 'red');
+  }
+}
+
+async function setOfficerApproval(userId, status) {
+  try {
+    await api(`/api/v1/admin/officers/${userId}/approval`, { method: 'POST', body: { status } });
+    showToast('Status Updated', `Officer marked ${status}.`, status === 'approved' ? 'green' : 'amber');
+    await renderAdminStaffPanel();
+  } catch (err) {
+    showToast('Error', err.message, 'red');
+  }
+}
+
 async function renderMasterAndWebhooks() {
   const [pol, ana] = await Promise.all([api('/api/v1/policy'), api('/api/v1/admin/analytics')]);
+  await renderAdminStaffPanel();
   document.getElementById('master-ver-label').textContent = pol.active_version;
   document.getElementById('master-table-body').innerHTML = (pol.categories || []).map(c => `
     <tr>
