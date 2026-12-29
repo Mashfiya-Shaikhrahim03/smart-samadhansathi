@@ -1,4 +1,5 @@
-// JanMitra AI / HackFusion Redressal — Exact ui.html UX wired 100% live to FastAPI (/api/v1/*)
+// Smart SamadhanSathi — Exact ui.html UX wired 100% live to FastAPI (/api/v1/*)
+// Strict authentication & role-based access control: NO dashboards accessible before sign-in.
 
 let currentLang = 'English';
 let activeDraft = null;
@@ -15,7 +16,13 @@ let lastVer = null;
 let lastInvalidPolicy = null;
 let lastBatch = null;
 let simClock = new Date('2026-12-29T12:00:00Z');
-let currentUser = { name: 'Trial Citizen', role: 'Citizen', id: 'cit-demo-01' };
+let currentUser = null; // null until authenticated via /api/v1/auth/login or /api/v1/auth/me
+
+const ROLE_ALLOWED_TABS = {
+  citizen: ['citizen'],
+  officer: ['overview', 'officer', 'trace', 'master', 'extensions'],
+  admin: ['overview', 'officer', 'trace', 'master', 'extensions'],
+};
 
 const tabLabels = {
   overview: 'Dashboard Home',
@@ -56,8 +63,13 @@ async function api(path, opts = {}) {
   if (options.body && typeof options.body === 'object' && !(options.body instanceof FormData)) {
     options.body = JSON.stringify(options.body);
   }
-  const res = await fetch(path, options);
+  const res = await fetch(path, { credentials: 'include', ...options });
   const data = await res.json().catch(() => ({ message: `HTTP ${res.status}` }));
+  if (res.status === 401 && !path.startsWith('/api/v1/auth/')) {
+    currentUser = null;
+    showScreen('auth');
+    throw new Error('Please sign in first to access Smart SamadhanSathi.');
+  }
   if (!res.ok) throw new Error(data.detail || data.message || `HTTP ${res.status}`);
   return data;
 }
@@ -78,7 +90,21 @@ function showToast(title, message, tone = 'dark') {
 }
 
 // ---------- SCREEN & AUTH SWITCHING ----------
+function applyRoleSidebar(role) {
+  const allowed = ROLE_ALLOWED_TABS[role] || [];
+  ['overview', 'citizen', 'officer', 'trace', 'master', 'extensions'].forEach(t => {
+    const el = document.getElementById(`side-${t}`);
+    if (el) el.classList.toggle('hidden', !allowed.includes(t));
+  });
+  const obsHeader = document.getElementById('side-sec-obs');
+  if (obsHeader) obsHeader.classList.toggle('hidden', role === 'citizen');
+}
+
 function showScreen(name) {
+  // Never allow entering the app workspace while signed out
+  if (name === 'app' && !currentUser) {
+    name = 'auth';
+  }
   ['home', 'auth', 'app'].forEach(s => document.getElementById(`screen-${s}`).classList.add('hidden'));
   document.getElementById(`screen-${name}`).classList.remove('hidden');
   window.scrollTo(0, 0);
@@ -137,7 +163,7 @@ async function handleAuthSubmit(e) {
     const res = await api(endpoint, { method: 'POST', body: payload });
     if (res.success) {
       if (authMode === 'login') {
-        enterWorkspace(res.user.full_name, authRole, 'Signed In', authRole === 'Officer' ? 'officer' : authRole === 'Admin' ? 'master' : 'overview');
+        await enterWorkspace(res.user, 'Signed In');
       } else {
         showToast('Account Created', res.message || 'Please sign in now.', 'green');
         toggleAuthMode('login');
@@ -150,27 +176,33 @@ async function handleAuthSubmit(e) {
   }
 }
 
-function startInstantTrial(role, startTab) {
-  const tab = startTab || (role === 'Officer' ? 'officer' : 'overview');
-  enterWorkspace(`Trial ${role}`, role, `Instant ${role} Trial Activated`, tab);
-}
+async function enterWorkspace(user, toastTitle, startTab = null) {
+  const roleKey = String(user.role || 'citizen').toLowerCase();
+  const roleLabel = roleKey.charAt(0).toUpperCase() + roleKey.slice(1);
+  currentUser = { ...user, role: roleKey, name: user.full_name || user.email || 'User' };
+  const allowed = ROLE_ALLOWED_TABS[roleKey] || ['citizen'];
+  const landing = (startTab && allowed.includes(startTab)) ? startTab : allowed[0];
 
-async function enterWorkspace(name, role, toastTitle, startTab = 'overview') {
-  currentUser = { name, role, id: role === 'Citizen' ? 'cit-demo-01' : 'off-demo-01' };
-  document.getElementById('user-display-name').textContent = name;
-  document.getElementById('user-display-role').textContent = `${role} • Active`;
-  document.getElementById('user-avatar').textContent = name.slice(0, 2).toUpperCase();
+  document.getElementById('user-display-name').textContent = currentUser.name;
+  document.getElementById('user-display-role').textContent = `${roleLabel} • Authenticated`;
+  document.getElementById('user-avatar').textContent = currentUser.name.slice(0, 2).toUpperCase();
+  applyRoleSidebar(roleKey);
   showScreen('app');
-  tabHistory = [startTab];
+  tabHistory = [landing];
   historyIndex = 0;
   await refreshGlobalData();
-  switchTab(startTab, false);
-  showToast(toastTitle, `Connected to live FastAPI backend (${role}).`, 'green');
+  await switchTab(landing, false);
+  if (toastTitle) showToast(toastTitle, `Signed in as ${currentUser.name} (${roleLabel}).`, 'green');
 }
 
-function logoutToHome() {
+async function logoutToHome() {
+  try { await api('/api/v1/auth/logout', { method: 'POST' }); } catch {}
+  currentUser = null;
+  cachedCases = [];
+  cachedRuns = [];
   showScreen('home');
-  showToast('Signed Out', 'Returned to HackFusion Home Page.', 'dark');
+  window.history.replaceState({}, '', '/');
+  showToast('Signed Out', 'Returned to Smart SamadhanSathi Home Page.', 'dark');
 }
 
 // ---------- SIDEBAR & HISTORY ----------
@@ -197,6 +229,14 @@ function navigateHistory(delta) {
 }
 
 async function switchTab(tab, pushToHistory = true) {
+  if (!currentUser) {
+    showScreen('auth');
+    return showToast('Login Required', 'Please sign in to access Smart SamadhanSathi.', 'amber');
+  }
+  const allowed = ROLE_ALLOWED_TABS[currentUser.role] || [];
+  if (!allowed.includes(tab)) {
+    return showToast('Access Restricted', `Your ${currentUser.role} account cannot open '${tab}'.`, 'red');
+  }
   if (pushToHistory && tabHistory[historyIndex] !== tab) {
     tabHistory = tabHistory.slice(0, historyIndex + 1);
     tabHistory.push(tab);
@@ -230,12 +270,11 @@ async function switchTab(tab, pushToHistory = true) {
 
 // ---------- GLOBAL DATA SYNC ----------
 async function refreshGlobalData() {
+  if (!currentUser) return;
   try {
-    const [health, gRes, secRes] = await Promise.all([
-      api('/api/v1/health'),
-      api('/api/v1/grievances'),
-      api('/api/v1/security/events'),
-    ]);
+    const reqs = [api('/api/v1/health'), api('/api/v1/grievances')];
+    if (currentUser.role !== 'citizen') reqs.push(api('/api/v1/security/events'));
+    const [health, gRes, secRes] = await Promise.all(reqs);
     cachedCases = gRes.cases || [];
     const polVer = health.active_policy || 'V1';
     document.getElementById('top-policy-pill').textContent = polVer;
@@ -246,7 +285,7 @@ async function refreshGlobalData() {
     const revCount = cachedCases.filter(c => c.requires_human_review).length;
     document.getElementById('kpi-review').textContent = revCount;
     document.getElementById('side-queue-badge').textContent = revCount;
-    document.getElementById('kpi-attacks').textContent = (secRes.events || []).length;
+    document.getElementById('kpi-attacks').textContent = secRes ? (secRes.events || []).length : '—';
   } catch (err) {
     showToast('Backend Sync', err.message, 'red');
   }
@@ -776,12 +815,34 @@ async function drawExt7(box) {
 async function ext7Dispute() { const r = await api('/api/v1/grievances/GRV-HF-007/disputes', { method: 'POST', body: { reason: 'Pothole washed out again.', sim_clock: simClock.toISOString() } }); showToast('Dispute', r.message, r.processed ? 'amber' : 'dark'); switchExt('ext7'); }
 async function ext7Check() { const r = await api('/api/v1/escalations/check-sla', { method: 'POST', body: { sim_clock: simClock.toISOString(), case_id: 'GRV-HF-007' } }); showToast('SLA Check', r.escalations?.length ? r.escalations[0].message : 'No new breaches at this clock.', r.escalations?.length ? 'red' : 'green'); switchExt('ext7'); }
 
-// Boot
+// Boot: strictly check authentication before showing ANY dashboard
 window.addEventListener('DOMContentLoaded', async () => {
   try {
     const health = await api('/api/v1/health');
     const hb = document.getElementById('home-policy-badge');
     if (hb) hb.textContent = `${health.active_policy} ACTIVE`;
   } catch {}
+
+  const path = window.location.pathname.replace(/^\/+|\/+$/g, '').toLowerCase();
+  try {
+    const me = await api('/api/v1/auth/me');
+    if (me.authenticated && me.user) {
+      await enterWorkspace(me.user, null, path || null);
+      return;
+    }
+  } catch {
+    // Not authenticated
+  }
+
+  // If unauthenticated visitor hits /admin, /officer, /citizen, /extensions, /trace -> require login!
+  if (path && path !== 'home') {
+    showScreen('auth');
+    if (path === 'admin') selectAuthRole('Admin');
+    else if (path === 'officer') selectAuthRole('Officer');
+    else selectAuthRole('Citizen');
+    showToast('Login Required', 'Sign in first to access Smart SamadhanSathi.', 'amber');
+  } else {
+    showScreen('home');
+  }
   updateHistoryArrows();
 });

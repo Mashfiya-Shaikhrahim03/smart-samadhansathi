@@ -1,4 +1,4 @@
-"""JanMitra AI — 8-Agent LangGraph Grievance Coordination Workflow.
+"""Smart SamadhanSathi — 8-Agent LangGraph Grievance Coordination Workflow.
 
 Coordinates eight focused agents via LangGraph StateGraph (typed shared state):
   1. Intake Agent            -> Detect language, extract facts, guard adversarial inputs, mask PII

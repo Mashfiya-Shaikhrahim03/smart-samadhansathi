@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HackFusion | JanMitra AI — Autonomous Multi-Agent Grievance Redressal</title>
+  <title>Smart SamadhanSathi — Autonomous Multi-Agent Grievance Redressal</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -76,10 +76,10 @@
     <header class="sticky top-0 z-40 bg-ink-950/95 backdrop-blur text-cream-100 border-b border-ink-800">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between gap-4">
         <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-cream-100 text-ink-950 flex items-center justify-center font-extrabold text-lg">HF</div>
+          <div class="w-10 h-10 rounded-xl bg-cream-100 text-ink-950 flex items-center justify-center font-extrabold text-lg">SS</div>
           <div>
-            <span class="font-bold text-base tracking-tight text-cream-50 block leading-none">HackFusion Redressal</span>
-            <span class="text-[11px] font-mono text-cream-400">JanMitra AI · Autonomous Multi-Agent Governance</span>
+            <span class="font-bold text-base tracking-tight text-cream-50 block leading-none">Smart SamadhanSathi</span>
+            <span class="text-[11px] font-mono text-cream-400">Government of Maharashtra · Autonomous Grievance Portal</span>
           </div>
         </div>
         <div class="flex items-center gap-2 sm:gap-3">
@@ -109,18 +109,16 @@
           </p>
 
           <div class="flex flex-wrap items-center gap-3 pt-2">
-            <button onclick="startInstantTrial('Citizen')" class="px-6 py-3.5 rounded-2xl bg-signal-green hover:bg-emerald-700 text-white font-semibold text-sm flex items-center gap-2 shadow-lg transition-all">
-              Try Live Citizen Trial
+            <button onclick="openAuth('login')" class="px-6 py-3.5 rounded-2xl bg-signal-green hover:bg-emerald-700 text-white font-semibold text-sm flex items-center gap-2 shadow-lg transition-all">
+              Sign In to Portal
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
             </button>
-            <button onclick="startInstantTrial('Officer')" class="px-6 py-3.5 rounded-2xl bg-cream-100 hover:bg-cream-200 text-ink-950 font-semibold text-sm flex items-center gap-2 transition-all">
-              Try Officer Dashboard
+            <button onclick="openAuth('register')" class="px-6 py-3.5 rounded-2xl bg-cream-100 hover:bg-cream-200 text-ink-950 font-semibold text-sm flex items-center gap-2 transition-all">
+              Register Account
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
-            </button>
-            <button onclick="startInstantTrial('Officer', 'extensions')" class="px-5 py-3.5 rounded-2xl bg-ink-900 hover:bg-ink-800 text-cream-200 border border-ink-700 font-medium text-sm transition-all">
-              7 Extensions Lab
             </button>
           </div>
+          <p class="text-[11px] font-mono text-cream-400 pt-1">All Citizen, Officer, and Admin workspaces require authenticated sign-in.</p>
         </div>
 
         <div class="lg:col-span-5">
@@ -179,8 +177,8 @@
           <span class="text-xs font-mono uppercase tracking-wider text-ink-600">Core Functional Architecture</span>
           <h2 class="text-2xl sm:text-3xl font-extrabold text-ink-950 mt-1">The 6 Agentic Powers + 7 Live Extensions</h2>
         </div>
-        <button onclick="startInstantTrial('Citizen')" class="text-xs font-semibold px-4 py-2 rounded-xl bg-ink-950 text-cream-100 hover:bg-ink-800 flex items-center gap-1.5">
-          Launch Interactive Demo
+        <button onclick="openAuth('login')" class="text-xs font-semibold px-4 py-2 rounded-xl bg-ink-950 text-cream-100 hover:bg-ink-800 flex items-center gap-1.5">
+          Sign In to Access
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
         </button>
       </div>
@@ -230,22 +228,17 @@
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 17l-5-5m0 0l5-5m-5 5h12"/></svg>
             Back to Home
           </button>
-          <div class="w-11 h-11 rounded-2xl bg-cream-100 text-ink-950 flex items-center justify-center font-extrabold text-lg mb-4">HF</div>
-          <h2 class="text-2xl font-extrabold text-cream-50 tracking-tight">HackFusion Portal Access</h2>
+          <div class="w-11 h-11 rounded-2xl bg-cream-100 text-ink-950 flex items-center justify-center font-extrabold text-lg mb-4">SS</div>
+          <h2 class="text-2xl font-extrabold text-cream-50 tracking-tight">Smart SamadhanSathi Access</h2>
           <p class="text-xs text-cream-300 mt-2 leading-relaxed">
-            Sign in as a Citizen to file or track grievances—or select Staff to sign in as a Department Officer or System Administrator.
+            Sign in with your Citizen, Department Officer, or System Administrator account. All workspaces and data endpoints are protected by role-based access control.
           </p>
         </div>
-        <div class="mt-8 space-y-2.5 pt-6 border-t border-ink-800">
-          <p class="text-[11px] font-mono text-cream-400 uppercase">Instant Sandbox Trial</p>
-          <button onclick="startInstantTrial('Citizen')" class="w-full py-2.5 px-4 rounded-xl bg-signal-green hover:bg-emerald-700 text-white text-xs font-semibold flex items-center justify-between transition-colors">
-            <span>Enter Citizen Trial</span>
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
-          </button>
-          <button onclick="startInstantTrial('Officer')" class="w-full py-2.5 px-4 rounded-xl bg-ink-800 hover:bg-ink-700 text-cream-100 border border-ink-700 text-xs font-semibold flex items-center justify-between transition-colors">
-            <span>Enter Officer Trial</span>
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
-          </button>
+        <div class="mt-8 space-y-2 pt-6 border-t border-ink-800 text-[11px] font-mono text-cream-400">
+          <p class="text-cream-200 font-semibold uppercase">Security &amp; Access Rules</p>
+          <p>• Citizens see only their own complaints.</p>
+          <p>• Officers require directory verification &amp; Admin approval.</p>
+          <p>• Admins require ADMIN_SETUP_KEY to create accounts.</p>
         </div>
       </div>
 
@@ -320,10 +313,10 @@
       <div class="flex flex-col overflow-y-auto">
         <div class="px-4 py-4 border-b border-ink-800 flex items-center justify-between gap-2">
           <div class="flex items-center gap-2.5 overflow-hidden">
-            <div class="w-9 h-9 rounded-xl bg-cream-100 text-ink-950 flex items-center justify-center font-extrabold text-sm shrink-0">HF</div>
+            <div class="w-9 h-9 rounded-xl bg-cream-100 text-ink-950 flex items-center justify-center font-extrabold text-sm shrink-0">SS</div>
             <div class="sidebar-label truncate">
-              <p class="font-bold text-sm text-cream-50 leading-none">HackFusion</p>
-              <p class="text-[10px] font-mono text-cream-400 mt-1">Agentic Redressal</p>
+              <p class="font-bold text-sm text-cream-50 leading-none">Smart SamadhanSathi</p>
+              <p class="text-[10px] font-mono text-cream-400 mt-1">Civic Command</p>
             </div>
           </div>
           <button onclick="toggleDesktopSidebar()" title="Collapse / Expand Sidebar" class="hidden lg:flex p-1.5 rounded-lg bg-ink-900 hover:bg-ink-800 text-cream-300 border border-ink-700" id="collapse-arrow-btn">
@@ -353,7 +346,7 @@
             <span id="side-queue-badge" class="sidebar-label px-1.5 py-0.5 rounded-full text-[10px] bg-signal-red text-white font-mono">0</span>
           </button>
 
-          <p class="sidebar-label px-3 pt-4 pb-1 text-[10px] font-mono uppercase tracking-wider text-cream-400">Observability &amp; Data</p>
+          <p class="sidebar-label px-3 pt-4 pb-1 text-[10px] font-mono uppercase tracking-wider text-cream-400" id="side-sec-obs">Observability &amp; Data</p>
 
           <button onclick="switchTab('trace')" id="side-trace" class="side-btn sidebar-center w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-cream-200 hover:bg-ink-800 transition-all">
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
@@ -376,8 +369,8 @@
         <div class="sidebar-center flex items-center gap-2.5 px-2 py-2 rounded-xl bg-ink-900 border border-ink-800">
           <div id="user-avatar" class="w-8 h-8 rounded-lg bg-signal-green text-white flex items-center justify-center font-bold text-xs shrink-0">TR</div>
           <div class="sidebar-label overflow-hidden">
-            <p id="user-display-name" class="text-xs font-bold text-cream-50 truncate">Trial Citizen</p>
-            <p id="user-display-role" class="text-[10px] font-mono text-green-400">Citizen • Trial Mode</p>
+            <p id="user-display-name" class="text-xs font-bold text-cream-50 truncate">User</p>
+            <p id="user-display-role" class="text-[10px] font-mono text-green-400">Signed Out</p>
           </div>
         </div>
         <button onclick="logoutToHome()" class="sidebar-center w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-red-300 hover:bg-signal-red/20 transition-colors">
@@ -403,7 +396,7 @@
               </button>
             </div>
             <div class="flex items-center gap-1.5 text-xs sm:text-sm">
-              <span class="hidden sm:inline text-ink-600 font-medium">HackFusion</span>
+              <span class="hidden sm:inline text-ink-600 font-medium">Smart SamadhanSathi</span>
               <svg class="hidden sm:inline w-3.5 h-3.5 text-ink-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
               <span id="header-breadcrumb" class="font-bold text-ink-950">Dashboard Home</span>
             </div>
@@ -460,7 +453,7 @@
             <div class="lg:col-span-8 bg-cream-50 rounded-3xl p-6 border border-cream-300 shadow-sm space-y-5">
               <div class="flex items-center justify-between">
                 <div>
-                  <h2 class="font-bold text-lg text-ink-950">Welcome to HackFusion Workspace</h2>
+                  <h2 class="font-bold text-lg text-ink-950">Welcome to Smart SamadhanSathi</h2>
                   <p class="text-xs text-ink-600 mt-0.5">Select any workflow below or use the sidebar &amp; top arrows to navigate.</p>
                 </div>
                 <span class="text-[11px] font-mono px-2.5 py-1 rounded-full bg-signal-greenSoft text-signal-green font-semibold">Live FastAPI Connected</span>
@@ -552,7 +545,7 @@
               <div class="flex items-start gap-3">
                 <div class="w-8 h-8 rounded-full bg-ink-950 text-cream-100 flex items-center justify-center text-xs font-bold shrink-0">AI</div>
                 <div class="bg-cream-100 border border-cream-300 rounded-2xl rounded-tl-sm px-4 py-3 max-w-[85%] text-sm leading-relaxed">
-                  <p class="font-semibold text-ink-950 mb-1">Namaskar! I am JanMitra AI.</p>
+                  <p class="font-semibold text-ink-950 mb-1">Namaskar! I am Smart SamadhanSathi.</p>
                   <p class="text-ink-700">Describe your issue naturally using text or voice. The 8-agent LangGraph pipeline will analyze it and prepare a structured draft for your confirmation.</p>
                 </div>
               </div>

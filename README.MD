@@ -1,7 +1,7 @@
-# JanMitra AI · Smart SamadhanSathi
+# Smart SamadhanSathi
 
 **Listens clearly. Understands carefully. Routes responsibly.**  
-*Team SPARTANS · HackFusion 4.0 · Government of Maharashtra (Nanded District Demo)*
+*Team SPARTANS · HackFusion 4.0 · Government of Maharashtra (Nanded District)*
 
 A multilingual, **8-agent LangGraph** grievance redressal **Civic Command Center** built with a **FastAPI** modular monolith backend and a **Black & Cream editorial single-page web application** — with **all 7 required HackFusion 4.0 extensions** implemented end to end.
 
@@ -53,7 +53,7 @@ SAMADHAN_SATHI/
 # Activate your virtual environment (e.g. hack\)
 python -m pip install -r requirements.txt
 
-# Launch the full-stack JanMitra AI server (FastAPI + Black & Cream SPA)
+# Launch the full-stack Smart SamadhanSathi server (FastAPI + Black & Cream SPA)
 python app.py
 ```
 

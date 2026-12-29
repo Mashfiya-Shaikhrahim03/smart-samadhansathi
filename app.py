@@ -1,4 +1,4 @@
-"""Entrypoint launcher for JanMitra AI / Smart SamadhanSathi (FastAPI + Modern Black & Cream SPA).
+"""Entrypoint launcher for Smart SamadhanSathi (FastAPI + Black & Cream SPA).
 
 Run locally:
     python app.py

@@ -1,19 +1,21 @@
-"""JanMitra AI / Smart SamadhanSathi — FastAPI Modular Monolith Backend.
+"""Smart SamadhanSathi — FastAPI Modular Monolith Backend.
 
-Serves BOTH:
-  1. Complete versioned REST API under /api/v1/* (8-agent LangGraph workflow, all 7 HackFusion 4.0
-     extensions, auth, officer queue, admin analytics, mock work orders & notification outbox).
-  2. Modern Black & Cream SPA Frontend directly from frontend/ (zero Node/npm build required).
+Strict server-side authentication (HMAC-SHA256 signed HttpOnly session cookie + Bearer token),
+role-based access control (citizen / officer / admin), Cache-Control: no-store headers,
+versioned REST API (/api/v1/*), 8-agent LangGraph workflow, and all 7 HackFusion 4.0 extensions.
 """
+import base64
+import hashlib
 import hmac
 import json
+import secrets
+import time
 import uuid
-from collections import Counter
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, Request, Response, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -71,25 +73,129 @@ from backend.services.verification import (
 ROOT = Path(__file__).resolve().parent.parent.parent
 FRONTEND_DIR = ROOT / "frontend"
 
+# Session signing secret (derived from env/secrets or ephemeral random per server boot)
+_SESSION_SECRET = (
+    str(get_secret("APP_SECRET_KEY") or get_secret("ADMIN_SETUP_KEY") or secrets.token_hex(32))
+).encode("utf-8")
+SESSION_COOKIE = "ss_session"
+SESSION_TTL_SEC = 8 * 3600  # 8 hours
+
+PUBLIC_API_PREFIXES = (
+    "/api/v1/health",
+    "/api/v1/auth/login",
+    "/api/v1/auth/register",
+    "/api/v1/auth/logout",
+    "/api/v1/auth/me",
+    "/api/v1/departments",
+)
+
+
+def _sign_session(user: dict) -> str:
+    payload = {
+        "id": str(user["id"]),
+        "email": user.get("email", ""),
+        "full_name": user.get("full_name", "User"),
+        "role": user["role"],
+        "department": user.get("department"),
+        "exp": int(time.time()) + SESSION_TTL_SEC,
+    }
+    raw = base64.urlsafe_b64encode(json.dumps(payload, separators=(",", ":")).encode()).decode()
+    sig = hmac.new(_SESSION_SECRET, raw.encode(), hashlib.sha256).hexdigest()
+    return f"{raw}.{sig}"
+
+
+def _verify_session(token: str | None) -> dict | None:
+    if not token or "." not in token:
+        return None
+    raw, sig = token.rsplit(".", 1)
+    expected = hmac.new(_SESSION_SECRET, raw.encode(), hashlib.sha256).hexdigest()
+    if not hmac.compare_digest(sig, expected):
+        return None
+    try:
+        data = json.loads(base64.urlsafe_b64decode(raw.encode()).decode())
+        if int(data.get("exp", 0)) < int(time.time()):
+            return None
+        if data.get("role") not in ("citizen", "officer", "admin"):
+            return None
+        return data
+    except Exception:
+        return None
+
+
+def _extract_user(request: Request) -> dict | None:
+    auth = request.headers.get("Authorization", "")
+    if auth.lower().startswith("bearer "):
+        user = _verify_session(auth[7:].strip())
+        if user:
+            return user
+    return _verify_session(request.cookies.get(SESSION_COOKIE))
+
+
 app = FastAPI(
-    title="JanMitra AI · Smart SamadhanSathi API",
-    version="1.0.0",
-    description="Multilingual 8-agent LangGraph grievance coordination system (HackFusion 4.0 · Team SPARTANS)",
+    title="Smart SamadhanSathi API",
+    version="2.0.0",
+    description="Multilingual 8-agent LangGraph grievance redressal system (HackFusion 4.0 · Team SPARTANS)",
 )
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
+    allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@app.middleware("http")
+async def auth_and_nocache_middleware(request: Request, call_next):
+    path = request.url.path
+
+    # Enforce authentication & RBAC on all non-public /api/v1/* endpoints
+    if path.startswith("/api/v1/") and not any(path == p or path.startswith(p + "/") for p in PUBLIC_API_PREFIXES):
+        user = _extract_user(request)
+        if not user:
+            return JSONResponse({"detail": "Authentication required. Please sign in first."}, status_code=401)
+        request.state.user = user
+        role = user["role"]
+
+        # Admin-only endpoints
+        admin_only = (
+            path.startswith("/api/v1/admin/officers")
+            or path.startswith("/api/v1/admin/directory")
+            or path.startswith("/api/v1/policy/activate")
+            or path.startswith("/api/v1/policy/test-invalid")
+        )
+        if admin_only and role != "admin":
+            return JSONResponse({"detail": "Administrator permission required."}, status_code=403)
+
+        # Staff-only (Officer or Admin) endpoints
+        staff_only = (
+            path.startswith("/api/v1/officer")
+            or path.startswith("/api/v1/admin/")
+            or path.startswith("/api/v1/agents")
+            or path.startswith("/api/v1/tasks")
+            or path.startswith("/api/v1/verification")
+            or path.startswith("/api/v1/hotspots")
+            or path.startswith("/api/v1/escalations")
+            or path.startswith("/api/v1/security")
+            or path.startswith("/api/v1/policy")
+            or path.endswith("/actions")
+        )
+        if staff_only and role not in ("officer", "admin"):
+            return JSONResponse({"detail": "Officer or Administrator permission required."}, status_code=403)
+
+    response = await call_next(request)
+    # Prevent stale cached HTML/JS/API responses in browser
+    if path == "/" or path.endswith(".html") or path.endswith(".js") or path.startswith("/api/"):
+        response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+        response.headers["Pragma"] = "no-cache"
+    return response
 
 
 @app.on_event("startup")
 def _startup():
     seed_all_demos()
     ensure_sample_photos()
-    # Seed 2 baseline 8-agent LangGraph traces so Observability Explorer is rich on first load
     if not list_agent_runs(limit=1):
         run_grievance_workflow(
             "Huge pothole near Taroda Naka main road in Nanded causing bike accidents.",
@@ -117,7 +223,7 @@ def _supabase():
 # ---------------- Request Schemas ----------------
 
 class LoginReq(BaseModel):
-    role: str  # citizen | officer | admin
+    role: str
     email: str
     password: str
 
@@ -142,7 +248,6 @@ class IntakeReq(BaseModel):
 
 
 class SubmitGrievanceReq(BaseModel):
-    citizen_id: str = "cit-demo-01"
     category_id: str
     taluka: str = "Nanded"
     locality: str = "Nanded"
@@ -157,8 +262,7 @@ class SubmitGrievanceReq(BaseModel):
 
 
 class ActionReq(BaseModel):
-    action: str  # start | resolve | escalate | note
-    actor: str = "Department Officer"
+    action: str
     note: str = ""
 
 
@@ -185,12 +289,10 @@ class TaskTransferReq(BaseModel):
 
 
 class TaskCompleteReq(BaseModel):
-    actor: str = "Department Officer"
     note: str = "Verified in field"
 
 
 class DraftReq(BaseModel):
-    citizen_id: str = "cit-demo-05"
     title: str
     payload: dict[str, Any] = {}
     draft_id: str | None = None
@@ -219,14 +321,14 @@ class ApprovalReq(BaseModel):
     status: str
 
 
-# ---------------- Health & Metadata ----------------
+# ---------------- Public Health & Departments ----------------
 
 @app.get("/api/v1/health")
 def health():
     snap = get_active_snapshot()
     return {
         "status": "ok",
-        "product": "JanMitra AI · Smart SamadhanSathi",
+        "product": "Smart SamadhanSathi",
         "team": "SPARTANS",
         "active_policy": snap["version"],
         "policy_checksum": snap["checksum"],
@@ -241,13 +343,31 @@ def health():
 @app.get("/api/v1/departments")
 def get_departments():
     snap = get_active_snapshot()
-    return {"version": snap["version"], "departments": list(snap["departments"].values())}
+    return {
+        "version": snap["version"],
+        "departments": [{"department_id": d["department_id"], "department_name": d["department_name"]}
+                        for d in snap["departments"].values()],
+    }
 
 
-# ---------------- Authentication (Supabase + safe demo notice) ----------------
+# ---------------- Authentication (REAL Supabase Auth + Signed Cookie) ----------------
+
+@app.get("/api/v1/auth/me")
+def auth_me(request: Request):
+    user = _extract_user(request)
+    if not user:
+        return JSONResponse({"authenticated": False, "user": None}, status_code=401)
+    return {"authenticated": True, "user": user}
+
+
+@app.post("/api/v1/auth/logout")
+def auth_logout(response: Response):
+    response.delete_cookie(SESSION_COOKIE, path="/")
+    return {"success": True, "message": "Signed out successfully."}
+
 
 @app.post("/api/v1/auth/login")
-def login(req: LoginReq):
+def login(req: LoginReq, response: Response):
     email = req.email.strip().lower()
     if req.role not in ("citizen", "officer", "admin"):
         raise HTTPException(400, "Invalid role")
@@ -255,21 +375,39 @@ def login(req: LoginReq):
         raise HTTPException(400, "Email and password are required")
 
     sb = _supabase()
-    if sb:
-        try:
-            auth_res = sb.auth.sign_in_with_password({"email": email, "password": req.password})
-            rows = sb.table("user_profiles").select("*").eq("id", auth_res.user.id).execute().data
-            if not rows:
-                return {"success": False, "message": "Profile not found."}
-            profile = rows[0]
-            if profile["role"] != req.role:
-                return {"success": False, "message": f"Account is registered as '{profile['role']}', not '{req.role}'."}
-            if req.role in ("officer", "admin") and profile.get("approval_status") != "approved":
-                return {"success": False, "message": f"Account status is '{profile.get('approval_status')}'. Awaiting admin approval."}
-            return {"success": True, "user": profile}
-        except Exception as e:
-            return {"success": False, "message": f"Sign in failed: {str(e)[:140]}"}
-    return {"success": False, "message": "Supabase auth is not configured in this environment."}
+    if not sb:
+        return {"success": False, "message": "Supabase authentication is not configured."}
+    try:
+        auth_res = sb.auth.sign_in_with_password({"email": email, "password": req.password})
+        rows = sb.table("user_profiles").select("*").eq("id", auth_res.user.id).execute().data
+        if not rows:
+            return {"success": False, "message": "Account profile not found."}
+        profile = rows[0]
+        if profile["role"] != req.role:
+            return {"success": False, "message": f"This account is registered as '{profile['role']}', not '{req.role}'."}
+        if req.role in ("officer", "admin") and profile.get("approval_status") != "approved":
+            return {"success": False, "message": f"Account status is '{profile.get('approval_status')}'. Contact the administrator."}
+
+        safe_user = {
+            "id": str(profile["id"]),
+            "full_name": profile["full_name"],
+            "email": profile["email"],
+            "role": profile["role"],
+            "department": profile.get("department"),
+            "officer_id": profile.get("officer_id"),
+        }
+        token = _sign_session(safe_user)
+        response.set_cookie(
+            key=SESSION_COOKIE,
+            value=token,
+            httponly=True,
+            samesite="lax",
+            max_age=SESSION_TTL_SEC,
+            path="/",
+        )
+        return {"success": True, "user": safe_user, "token": token}
+    except Exception as e:
+        return {"success": False, "message": f"Sign in failed: {str(e)[:140]}"}
 
 
 @app.post("/api/v1/auth/register")
@@ -277,14 +415,17 @@ def register(req: RegisterReq):
     if req.role not in ("citizen", "officer", "admin"):
         raise HTTPException(400, "Invalid role")
     if not req.full_name.strip() or not req.email.strip() or len(req.password) < 8:
-        return {"success": False, "message": "Full name, email, and password (8+ chars) are required."}
+        return {"success": False, "message": "Full name, email, and password (8+ characters) are required."}
 
     if req.role == "admin":
         expected = str(get_secret("ADMIN_SETUP_KEY") or "")
         if len(expected) < 10:
-            return {"success": False, "message": "ADMIN_SETUP_KEY not configured (min 10 chars)."}
+            return {"success": False, "message": "ADMIN_SETUP_KEY is not configured (minimum 10 characters)."}
         if not hmac.compare_digest((req.setup_key or "").encode(), expected.encode()):
             return {"success": False, "message": "Invalid admin setup key."}
+
+    if req.role == "officer" and (not req.officer_id or not req.department):
+        return {"success": False, "message": "Officer ID and Department are required."}
 
     sb = _supabase()
     if not sb:
@@ -297,7 +438,7 @@ def register(req: RegisterReq):
             "full_name": req.full_name.strip(),
             "email": req.email.strip().lower(),
             "role": req.role,
-            "department": req.department if req.role == "officer" else None,
+            "department": req.department if req.role == "officer" else "Citizen",
             "officer_id": (req.officer_id or "").strip().upper() if req.role == "officer" else None,
             "approval_status": "pending" if req.role == "officer" else "approved",
         }
@@ -306,8 +447,8 @@ def register(req: RegisterReq):
         except Exception as inner:
             sb.auth.admin.delete_user(uid)
             return {"success": False, "message": f"Profile error: {str(inner)[:140]}"}
-        msg = "Officer request submitted. An administrator must approve it." if req.role == "officer" else "Account created. You may sign in now."
-        return {"success": True, "message": msg, "user": profile}
+        msg = "Officer request submitted. You can log in after administrator approval." if req.role == "officer" else "Account created. You may sign in now."
+        return {"success": True, "message": msg}
     except Exception as e:
         return {"success": False, "message": f"Registration failed: {str(e)[:140]}"}
 
@@ -350,12 +491,13 @@ async def intake_transcribe(file: UploadFile = File(...)):
 # ---------------- Grievances CRUD, Queue & Lifecycle ----------------
 
 @app.post("/api/v1/grievances")
-def submit_grievance(req: SubmitGrievanceReq):
+def submit_grievance(req: SubmitGrievanceReq, request: Request):
+    user = request.state.user
     if not req.complaint_text.strip():
         raise HTTPException(400, "Complaint text is required")
     key = req.idempotency_key or f"IDEMP-{uuid.uuid4().hex[:10].upper()}"
     queued = enqueue_submission(
-        req.citizen_id,
+        user["id"],
         {
             "category_id": req.category_id,
             "taluka": req.taluka,
@@ -370,7 +512,6 @@ def submit_grievance(req: SubmitGrievanceReq):
     )
     if req.simulate_offline:
         return queued
-    # Also execute full 8-agent workflow trace & mock work order/outbox
     wf = run_grievance_workflow(
         text=req.complaint_text,
         language=req.language,
@@ -385,10 +526,37 @@ def submit_grievance(req: SubmitGrievanceReq):
 
 
 @app.get("/api/v1/grievances")
-@app.get("/api/v1/officer/queue")
-def list_grievances(status: str | None = None, department_id: str | None = None,
+def list_grievances(request: Request, status: str | None = None, department_id: str | None = None,
                     priority: str | None = None, search: str | None = None,
                     only_sensitive: bool = False):
+    user = request.state.user
+    cases = list_ext_cases()
+    # Citizens see ONLY their own submitted cases (plus none of other citizens' private data)
+    if user["role"] == "citizen":
+        cases = [c for c in cases if c["citizen_id"] == user["id"]]
+    out = []
+    for c in cases:
+        if status and c["status"].lower() != status.lower():
+            continue
+        if department_id and c["effective_department_id"] != department_id:
+            continue
+        if priority and c["priority"].upper() != priority.upper():
+            continue
+        if only_sensitive and not (c["sensitive"] or c["identity_hiding"]):
+            continue
+        if search:
+            q = search.strip().lower()
+            blob = f"{c['case_id']} {c['category_id']} {c['subcategory'] or ''} {c['locality']} {c['taluka']} {c['complaint_text']}".lower()
+            if q not in blob:
+                continue
+        out.append(c)
+    return {"cases": out, "total": len(out), "active_policy": get_active_snapshot()["version"]}
+
+
+@app.get("/api/v1/officer/queue")
+def officer_queue(status: str | None = None, department_id: str | None = None,
+                  priority: str | None = None, search: str | None = None,
+                  only_sensitive: bool = False):
     cases = list_ext_cases()
     out = []
     for c in cases:
@@ -410,26 +578,30 @@ def list_grievances(status: str | None = None, department_id: str | None = None,
 
 
 @app.get("/api/v1/grievances/{case_id}")
-def get_grievance(case_id: str):
+def get_grievance(case_id: str, request: Request):
+    user = request.state.user
     case = next((c for c in list_ext_cases() if c["case_id"] == case_id), None)
     if not case:
         raise HTTPException(404, f"Grievance {case_id} not found")
-    tasks = list_tasks(case_id)
-    escs = list_escalation_events(case_id)
-    vers = list_verifications(case_id)
-    return {"case": case, "tasks": tasks, "escalations": escs, "verifications": vers}
+    if user["role"] == "citizen" and case["citizen_id"] != user["id"]:
+        raise HTTPException(403, "You can only view your own grievances.")
+    return {"case": case, "tasks": list_tasks(case_id), "escalations": list_escalation_events(case_id), "verifications": list_verifications(case_id)}
 
 
 @app.get("/api/v1/grievances/{case_id}/timeline")
-def get_timeline(case_id: str):
+def get_timeline(case_id: str, request: Request):
+    user = request.state.user
     case = next((c for c in list_ext_cases() if c["case_id"] == case_id), None)
     if not case:
         raise HTTPException(404, f"Grievance {case_id} not found")
+    if user["role"] == "citizen" and case["citizen_id"] != user["id"]:
+        raise HTTPException(403, "Forbidden")
     return {"case_id": case_id, "original_submitted_on": case["original_submitted_on"], "history": case["history"]}
 
 
 @app.post("/api/v1/grievances/{case_id}/actions")
-def officer_action(case_id: str, req: ActionReq):
+def officer_action(case_id: str, req: ActionReq, request: Request):
+    actor = request.state.user.get("full_name", "Officer")
     conn = get_conn()
     try:
         row = conn.execute("SELECT * FROM ext_cases WHERE case_id = ?", (case_id,)).fetchone()
@@ -441,22 +613,21 @@ def officer_action(case_id: str, req: ActionReq):
             ok, incomplete = can_close_grievance(case_id)
             if not ok:
                 return {"success": False, "message": f"Blocked: cannot resolve until {len(incomplete)} linked task(s) finish: {', '.join(incomplete)}"}
-            if case["sensitive"] or case["identity_hiding"]:
-                if not req.note.strip():
-                    return {"success": False, "message": "Sensitive case requires explicit human resolution note."}
+            if (case["sensitive"] or case["identity_hiding"]) and not req.note.strip():
+                return {"success": False, "message": "Sensitive case requires explicit human resolution note."}
             conn.execute(
                 "UPDATE ext_cases SET status = 'Resolved', resolution_note = ?, officer_resolved_at = ?, updated_at = ? WHERE case_id = ?",
                 (req.note or "Resolved by officer", now, now, case_id),
             )
-            append_case_history(conn, case_id, {"event": "Marked Resolved by officer", "actor": req.actor, "details": req.note or "Action verified."})
+            append_case_history(conn, case_id, {"event": "Marked Resolved by officer", "actor": actor, "details": req.note or "Action verified."})
         elif req.action == "start":
             conn.execute("UPDATE ext_cases SET status = 'In Progress', updated_at = ? WHERE case_id = ?", (now, case_id))
-            append_case_history(conn, case_id, {"event": "Moved to In Progress", "actor": req.actor, "details": req.note})
+            append_case_history(conn, case_id, {"event": "Moved to In Progress", "actor": actor, "details": req.note})
         elif req.action == "note":
-            append_case_history(conn, case_id, {"event": "Officer note added", "actor": req.actor, "details": req.note})
+            append_case_history(conn, case_id, {"event": "Officer note added", "actor": actor, "details": req.note})
         elif req.action == "escalate":
             conn.close()
-            return dispute_resolution(case_id, req.note or "Escalated manually by officer")
+            return dispute_resolution(case_id, req.note or f"Escalated manually by {actor}")
         else:
             raise HTTPException(400, f"Unknown action: {req.action}")
         conn.commit()
@@ -469,16 +640,19 @@ def officer_action(case_id: str, req: ActionReq):
 
 
 @app.post("/api/v1/grievances/{case_id}/confirm")
-def citizen_confirm(case_id: str):
+def citizen_confirm(case_id: str, request: Request):
+    user = request.state.user
     conn = get_conn()
     try:
-        row = conn.execute("SELECT status FROM ext_cases WHERE case_id = ?", (case_id,)).fetchone()
+        row = conn.execute("SELECT citizen_id, status FROM ext_cases WHERE case_id = ?", (case_id,)).fetchone()
         if not row:
             raise HTTPException(404, f"Grievance {case_id} not found")
+        if user["role"] == "citizen" and row["citizen_id"] != user["id"]:
+            raise HTTPException(403, "Forbidden")
         if row["status"] != "Resolved":
-            return {"success": False, "message": "Only Resolved cases can be confirmed Closed by the citizen."}
+            return {"success": False, "message": "Only Resolved cases can be confirmed Closed."}
         conn.execute("UPDATE ext_cases SET status = 'Closed', updated_at = ? WHERE case_id = ?", (utc_now_iso(), case_id))
-        append_case_history(conn, case_id, {"event": "Closed by citizen confirmation", "actor": "citizen", "details": "Problem verified solved."})
+        append_case_history(conn, case_id, {"event": "Closed by citizen confirmation", "actor": user["full_name"], "details": "Problem verified solved."})
         conn.commit()
         return {"success": True, "message": f"{case_id} closed after citizen confirmation."}
     finally:
@@ -487,7 +661,17 @@ def citizen_confirm(case_id: str):
 
 @app.post("/api/v1/grievances/{case_id}/disputes")
 @app.post("/api/v1/grievances/{case_id}/reopen")
-def dispute_case(case_id: str, req: DisputeReq):
+def dispute_case(case_id: str, req: DisputeReq, request: Request):
+    user = request.state.user
+    conn = get_conn()
+    try:
+        row = conn.execute("SELECT citizen_id FROM ext_cases WHERE case_id = ?", (case_id,)).fetchone()
+        if not row:
+            raise HTTPException(404, f"Grievance {case_id} not found")
+        if user["role"] == "citizen" and row["citizen_id"] != user["id"]:
+            raise HTTPException(403, "Forbidden")
+    finally:
+        conn.close()
     dt = None
     if req.sim_clock:
         dt = datetime.fromisoformat(req.sim_clock.replace("Z", "+00:00"))
@@ -501,18 +685,16 @@ def escalate_case(case_id: str, req: EscalateCheckReq):
     dt = datetime.fromisoformat(req.sim_clock.replace("Z", "+00:00")) if req.sim_clock else datetime.now(timezone.utc)
     if not dt.tzinfo:
         dt = dt.replace(tzinfo=timezone.utc)
-    hits = check_sla_escalations(now=dt, case_id=case_id)
-    return {"checked_at": dt.isoformat(), "escalations": hits}
+    return {"checked_at": dt.isoformat(), "escalations": check_sla_escalations(now=dt, case_id=case_id)}
 
 
-# ---------------- Agent Observability ----------------
+# ---------------- Agent Observability (Staff Only) ----------------
 
 @app.get("/api/v1/agents/runs")
 def get_agent_runs(limit: int = 25):
     return {
         "runs": list_agent_runs(limit),
         "langfuse_configured": bool(has_secret("LANGFUSE_PUBLIC_KEY") and has_secret("LANGFUSE_SECRET_KEY")),
-        "langfuse_host": get_secret("LANGFUSE_HOST") if has_secret("LANGFUSE_PUBLIC_KEY") else None,
         "note": "No private chain-of-thought is exposed. Only structured decisions, rule IDs, citations, and tool outputs.",
     }
 
@@ -531,18 +713,12 @@ def get_agent_run(run_id: str):
 def admin_analytics():
     cases = list_ext_cases()
     snap = get_active_snapshot()
-    dept_counts = Counter(c["effective_department"] or "Unassigned" for c in cases)
-    status_counts = Counter(c["status"] for c in cases)
-    prio_counts = Counter(c["priority"] for c in cases)
-    cat_counts = Counter(c["category_id"] for c in cases)
-
     conn = get_conn()
     try:
         outbox = [dict(r) for r in conn.execute("SELECT * FROM notification_outbox ORDER BY id DESC LIMIT 30").fetchall()]
         wos = [dict(r) for r in conn.execute("SELECT * FROM work_orders ORDER BY created_at DESC LIMIT 30").fetchall()]
     finally:
         conn.close()
-
     return {
         "synthetic_demo_data": True,
         "active_policy": snap["version"],
@@ -552,13 +728,8 @@ def admin_analytics():
             "human_review": sum(bool(c["requires_human_review"]) for c in cases),
             "sensitive": sum(bool(c["sensitive"] or c["identity_hiding"]) for c in cases),
             "escalated": sum(c["escalation_level"] > 0 for c in cases),
-            "needs_intervention": sum(bool(c["needs_human_intervention"]) for c in cases),
             "security_blocks": len(list_security_events(200)),
         },
-        "by_department": [{"name": k, "count": v} for k, v in dept_counts.most_common()],
-        "by_status": [{"name": k, "count": v} for k, v in status_counts.items()],
-        "by_priority": [{"name": k, "count": v} for k, v in prio_counts.items()],
-        "by_category": [{"name": k, "count": v} for k, v in cat_counts.most_common()],
         "notification_outbox": outbox,
         "work_orders": wos,
     }
@@ -634,20 +805,20 @@ def policy_status():
 
 
 @app.post("/api/v1/policy/activate/{version}")
-def policy_activate(version: str):
+def policy_activate(version: str, request: Request):
     versions = list_available_versions()
     if version not in versions:
         raise HTTPException(400, f"Unknown version '{version}'")
-    return activate_snapshot(version, versions[version], actor="admin-console")
+    return activate_snapshot(version, versions[version], actor=request.state.user.get("email", "admin"))
 
 
 @app.post("/api/v1/policy/test-invalid/{filename}")
-def policy_test_invalid(filename: str):
+def policy_test_invalid(filename: str, request: Request):
     versions = list_available_versions()
     target = next((p for p in list_invalid_v3_files() if p.name == filename), None)
     if not target:
         raise HTTPException(404, f"Invalid test file '{filename}' not found")
-    return activate_snapshot("V3-INVALID", versions["V3"], actor="admin-console", master_override=target)
+    return activate_snapshot("V3-INVALID", versions["V3"], actor=request.state.user.get("email", "admin"), master_override=target)
 
 
 @app.get("/api/v1/policy/batch-check/{version}")
@@ -658,14 +829,17 @@ def policy_batch_check(version: str, limit: int = 8000):
 
 
 @app.post("/api/v1/cases/{case_id}/answers")
-def update_case_answers(case_id: str, req: AnswersReq):
+def update_case_answers(case_id: str, req: AnswersReq, request: Request):
     snap = get_active_snapshot()
+    user = request.state.user
     conn = get_conn()
     try:
         row = conn.execute("SELECT * FROM ext_cases WHERE case_id = ?", (case_id,)).fetchone()
         if not row:
             raise HTTPException(404, f"Case {case_id} not found")
         case = dict(row)
+        if user["role"] == "citizen" and case["citizen_id"] != user["id"]:
+            raise HTTPException(403, "Forbidden")
         merged = {**json.loads(case["answers_json"] or "{}"), **req.answers}
         ev = evaluate_case(snap, case["category_id"], case["taluka"], case["original_submitted_on"], merged)
         conn.execute(
@@ -674,7 +848,7 @@ def update_case_answers(case_id: str, req: AnswersReq):
         )
         append_case_history(conn, case_id, {
             "event": f"Schema follow-up updated ({snap['version']})",
-            "actor": "citizen",
+            "actor": user["full_name"],
             "details": f"Missing left: {ev['missing_fields']}, Invalid: {[x['field'] for x in ev['invalid_fields']]}",
         })
         conn.commit()
@@ -715,8 +889,8 @@ def get_case_tasks(case_id: str):
 
 
 @app.post("/api/v1/tasks/{task_id}/complete")
-def api_complete_task(task_id: str, req: TaskCompleteReq):
-    return complete_task(task_id, actor=req.actor, note=req.note)
+def api_complete_task(task_id: str, req: TaskCompleteReq, request: Request):
+    return complete_task(task_id, actor=request.state.user.get("full_name", "Officer"), note=req.note)
 
 
 @app.post("/api/v1/tasks/{task_id}/transfer")
@@ -790,14 +964,20 @@ def verification_history():
 # ---------------- Extension 5: Offline Queue & Silent Citizens ----------------
 
 @app.get("/api/v1/offline/queue")
-def api_offline_queue():
-    return {"queue": list_queue(), "drafts": list_drafts(), "reminders": list_reminders(20)}
+def api_offline_queue(request: Request):
+    user = request.state.user
+    q = list_queue()
+    d = list_drafts()
+    if user["role"] == "citizen":
+        q = [x for x in q if x["citizen_id"] == user["id"]]
+        d = [x for x in d if x["citizen_id"] == user["id"]]
+    return {"queue": q, "drafts": d, "reminders": list_reminders(20)}
 
 
 @app.post("/api/v1/offline/enqueue")
-def api_offline_enqueue(req: SubmitGrievanceReq):
+def api_offline_enqueue(req: SubmitGrievanceReq, request: Request):
     return enqueue_submission(
-        req.citizen_id,
+        request.state.user["id"],
         {
             "category_id": req.category_id,
             "taluka": req.taluka,
@@ -818,8 +998,8 @@ def api_offline_retry(key: str):
 
 
 @app.post("/api/v1/offline/drafts")
-def api_save_draft(req: DraftReq):
-    return save_draft_report(req.citizen_id, req.title, req.payload, draft_id=req.draft_id)
+def api_save_draft(req: DraftReq, request: Request):
+    return save_draft_report(request.state.user["id"], req.title, req.payload, draft_id=req.draft_id)
 
 
 @app.post("/api/v1/offline/check-silent")
@@ -853,19 +1033,13 @@ def api_escalations_check(req: EscalateCheckReq):
     dt = datetime.fromisoformat(req.sim_clock.replace("Z", "+00:00")) if req.sim_clock else datetime.now(timezone.utc)
     if not dt.tzinfo:
         dt = dt.replace(tzinfo=timezone.utc)
-    hits = check_sla_escalations(now=dt, case_id=req.case_id)
-    return {"checked_at": dt.isoformat(), "escalations": hits}
+    return {"checked_at": dt.isoformat(), "escalations": check_sla_escalations(now=dt, case_id=req.case_id)}
 
 
 # ---------------- Static SPA Frontend Serving ----------------
 
 if (FRONTEND_DIR / "js").is_dir():
     app.mount("/js", StaticFiles(directory=str(FRONTEND_DIR / "js")), name="js")
-
-
-@app.get("/styles.css")
-def serve_css():
-    return FileResponse(FRONTEND_DIR / "styles.css", media_type="text/css")
 
 
 @app.get("/{full_path:path}")
