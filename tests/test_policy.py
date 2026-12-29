@@ -1,5 +1,5 @@
 """Test the policy agent alone:  python -m tests.test_policy"""
-from src.agents.policy import apply, decide
+from backend.agents.policy import apply, decide
 
 
 def category(**changes):

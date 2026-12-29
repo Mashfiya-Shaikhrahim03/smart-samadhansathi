@@ -1,10 +1,10 @@
 import streamlit as st
 
-from src.screens.admin_screen import admin_screen
-from src.screens.citizen_screen import citizen_screen
-from src.screens.extensions_screen import extensions_screen
-from src.screens.home_screen import home_screen
-from src.screens.officer_screen import officer_screen
+from frontend.screens.admin_screen import admin_screen
+from frontend.screens.citizen_screen import citizen_screen
+from frontend.screens.extensions_screen import extensions_screen
+from frontend.screens.home_screen import home_screen
+from frontend.screens.officer_screen import officer_screen
 
 
 def main():

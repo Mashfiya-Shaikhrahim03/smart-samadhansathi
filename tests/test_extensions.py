@@ -2,24 +2,24 @@
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from src.agents.intake import apply_safety, build_draft, keyword_concern
-from src.agents.policy import decide
-from src.services.duplicates import find_duplicates
-from src.services.escalation import check_sla_escalations, dispute_resolution, list_escalation_events
-from src.services.ext_demo import list_ext_cases, seed_all_demos
-from src.services.grouping import find_incidents
-from src.services.hotspots import analyze_hotspots
-from src.services.memory import hide_contact
-from src.services.notify import message_for
-from src.services.offline_queue import (
+from backend.agents.intake import apply_safety, build_draft, keyword_concern
+from backend.agents.policy import decide
+from backend.services.duplicates import find_duplicates
+from backend.services.escalation import check_sla_escalations, dispute_resolution, list_escalation_events
+from backend.services.ext_demo import list_ext_cases, seed_all_demos
+from backend.services.grouping import find_incidents
+from backend.services.hotspots import analyze_hotspots
+from backend.services.memory import hide_contact
+from backend.services.notify import message_for
+from backend.services.offline_queue import (
     check_silent_citizens,
     enqueue_submission,
     list_queue,
     retry_submission,
     save_draft_report,
 )
-from src.services.performance import is_overdue, summary
-from src.services.policy_engine import (
+from backend.services.performance import is_overdue, summary
+from backend.services.policy_engine import (
     MOCK_DIR,
     activate_snapshot,
     batch_check_policy_cases,
@@ -29,9 +29,9 @@ from src.services.policy_engine import (
     list_invalid_v3_files,
     validate_answers,
 )
-from src.services.security_guard import guard_retrieved_cases, inspect_and_log
-from src.services.tasks import can_close_grievance, complete_task, list_tasks, transfer_task
-from src.services.verification import analyze_pair, ensure_sample_photos
+from backend.services.security_guard import guard_retrieved_cases, inspect_and_log
+from backend.services.tasks import can_close_grievance, complete_task, list_tasks, transfer_task
+from backend.services.verification import analyze_pair, ensure_sample_photos
 
 
 def test_ext1_live_policy_v1_v2_v3_v4_and_invalid_rejections(tmp_path: Path):

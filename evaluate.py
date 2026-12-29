@@ -9,10 +9,10 @@ import csv
 import random
 import time
 
-from src.agents import intake
-from src.databases.config import supabase
-from src.databases.grievances import load_categories, load_localities
-from src.services.tracing import langfuse, new_trace_id
+from backend.agents import intake
+from backend.databases.config import supabase
+from backend.databases.grievances import load_categories, load_localities
+from backend.services.tracing import langfuse, new_trace_id
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--file", default="tests/messy_cases.csv")

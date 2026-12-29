@@ -262,58 +262,28 @@ flowchart LR
 
 Design rule: the AI proposes, the code decides. Sensitive cases are never auto-closed, RAG results are evidence only, and the citizen must confirm before anything is filed.
 
-## 13. Project structure
+## 13. Project structure (2 main folders: `backend/` and `frontend/`)
 
 ```
 SAMADHAN_SATHI/
-├── app.py                      # navigation: home, citizen, officer, admin
-├── evaluate.py                 # evaluates the Intake and Policy agents
+├── app.py                        # Streamlit entrypoint & role-gated router
+├── evaluate.py                   # Evaluates Intake & Policy agents
 ├── requirements.txt
 ├── README.md
-├── sql/
-│   ├── 01_base_schema.sql
-│   ├── 02_officer_approval.sql
-│   ├── 03_enforce_officer_approval.sql
-│   ├── 04_allow_admin_role.sql
-│   ├── 05_cluster_alerts.sql
-│   ├── 06_case_memory.sql
-│   └── 07_hackfusion_extensions.sql  # schema for all 7 HackFusion 4.0 extensions
-├── .streamlit/secrets.toml     # keys (never commit)
-├── scripts/
-│   ├── build_case_memory.py    # build the RAG index
-│   ├── test_case_memory.py     # RAG quality test
-│   ├── test_duplicates.py      # duplicate threshold test
-│   ├── check_sla.py            # send SLA warnings
-│   ├── telegram_setup.py       # find chat ids, send a test alert
-│   └── test_whatsapp.py        # optional Twilio test
-├── tests/
-│   ├── messy_cases.csv, judge_test.csv, judge_test2.csv
-│   └── test_policy.py
-└── src/
-    ├── agents/
-    │   ├── intake.py           # Agent 1
-    │   └── policy.py           # Agent 3
-    ├── databases/
-    │   ├── config.py           # Supabase client
-    │   ├── db.py               # register and login (citizen, officer, admin)
-    │   ├── grievances.py       # complaints, categories, officer queries, alert memory
-    │   ├── officers.py         # profiles, directory, approval
-    │   └── chats.py            # chat history
-    ├── services/
-    │   ├── ai.py               # Groq, Gemini, voice, attachments
-    │   ├── grouping.py         # cluster detection
-    │   ├── alerts.py           # cluster and SLA alerts, sent once
-    │   ├── sla.py              # deadline warnings
-    │   ├── memory.py           # RAG: embeddings and search
-    │   ├── duplicates.py       # duplicates by meaning
-    │   ├── performance.py      # officer performance and deadlines
-    │   ├── notify.py           # Telegram (and optional WhatsApp) messages
-    │   └── tracing.py          # Langfuse
-    └── screens/
-        ├── home_screen.py
-        ├── citizen_screen.py
-        ├── officer_screen.py   # Agent 4 dashboard
-        └── admin_screen.py
+├── mock_data/                    # Supplied HackFusion 4.0 V2/V3/V4 + invalid_V3 snapshots
+├── tests/                        # pytest suite (test_extensions.py, test_policy.py, CSVs)
+├── backend/
+│   ├── agents/                   # intake.py (Agent 1), policy.py (Agent 3)
+│   ├── databases/                # config.py, db.py, grievances.py, officers.py, chats.py
+│   ├── services/                 # ai, alerts, briefing, duplicates, escalation, ext_demo,
+│   │                             # ext_store, grouping, hotspots, memory, notify, offline_queue,
+│   │                             # policy_engine, security_guard, sla, tasks, tracing, verification
+│   ├── scripts/                  # build_case_memory, check_sla, telegram_setup, test_*
+│   └── sql/                      # 01_base_schema.sql .. 07_hackfusion_extensions.sql
+└── frontend/
+    ├── theme.py                  # Rich Cream, Royal Navy, Saffron Gold & Emerald Govt UI system
+    ├── screens/                  # home (shutter login), citizen, officer, admin, extensions_screen
+    └── utils/                    # translations.py (English, Marathi, Hindi, Telugu)
 ```
 
 ## 14. Demo workflow (what the judges see)

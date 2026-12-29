@@ -10,6 +10,11 @@ __pycache__/
 __init__.py
 
 data/
+backend/data/runtime/
+backend/data/demo_photos/
+*.db
+*.db-wal
+*.db-shm
 hack/
 
 # Ignore actual secrets, but allow the example template
