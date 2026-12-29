@@ -249,13 +249,13 @@ async function switchTab(tab, pushToHistory = true) {
   document.getElementById('header-breadcrumb').textContent = tabLabels[tab] || 'Workspace';
 
   document.querySelectorAll('.side-btn').forEach(btn => {
-    btn.classList.remove('bg-cream-100', 'text-ink-950');
-    btn.classList.add('text-cream-200', 'hover:bg-ink-800');
+    btn.classList.remove('bg-ink-950', 'text-cream-50');
+    btn.classList.add('text-ink-800', 'hover:bg-cream-200');
   });
   const activeSide = document.getElementById(`side-${tab}`);
   if (activeSide) {
-    activeSide.classList.add('bg-cream-100', 'text-ink-950');
-    activeSide.classList.remove('text-cream-200', 'hover:bg-ink-800');
+    activeSide.classList.add('bg-ink-950', 'text-cream-50');
+    activeSide.classList.remove('text-ink-800', 'hover:bg-cream-200');
   }
 
   const sb = document.getElementById('app-sidebar');
@@ -295,13 +295,13 @@ async function refreshGlobalData() {
 function setLang(lang) {
   currentLang = lang;
   document.querySelectorAll('.lang-btn').forEach(b => {
-    b.classList.remove('bg-cream-100', 'text-ink-950');
-    b.classList.add('text-cream-200');
+    b.classList.remove('bg-ink-950', 'text-cream-50');
+    b.classList.add('text-ink-800');
   });
   const btn = document.getElementById(`lang-${lang}`);
   if (btn) {
-    btn.classList.add('bg-cream-100', 'text-ink-950');
-    btn.classList.remove('text-cream-200');
+    btn.classList.add('bg-ink-950', 'text-cream-50');
+    btn.classList.remove('text-ink-800');
   }
 }
 
@@ -377,11 +377,11 @@ async function processCitizenInput() {
 
     document.getElementById('draft-content').innerHTML = `
       <div class="grid grid-cols-2 gap-2.5 text-xs">
-        <div class="p-3 rounded-xl bg-ink-900 border border-ink-800"><span class="text-cream-400 font-mono text-[10px] block">CATEGORY</span><span class="font-semibold text-cream-50">${esc(wf.category_id || 'Unclear')} · ${esc(wf.subcategory || 'Follow-up needed')}</span></div>
-        <div class="p-3 rounded-xl bg-ink-900 border border-ink-800"><span class="text-cream-400 font-mono text-[10px] block">DEPARTMENT</span><span class="font-semibold text-cream-50">${esc(wf.routing?.department_name || 'Unassigned')}</span></div>
+        <div class="p-3 rounded-xl bg-cream-100 border border-cream-300"><span class="text-ink-600 font-mono text-[10px] block">CATEGORY</span><span class="font-semibold text-ink-950">${esc(wf.category_id || 'Unclear')} · ${esc(wf.subcategory || 'Follow-up needed')}</span></div>
+        <div class="p-3 rounded-xl bg-cream-100 border border-cream-300"><span class="text-ink-600 font-mono text-[10px] block">DEPARTMENT</span><span class="font-semibold text-ink-950">${esc(wf.routing?.department_name || 'Unassigned')}</span></div>
       </div>
-      <div class="p-3 rounded-xl bg-ink-900 border border-ink-800 text-xs"><span class="text-cream-400 font-mono text-[10px] block mb-1">PRIORITY / DUE DATE / CONFIDENCE</span><p class="text-cream-100 font-mono">${esc(wf.priority_sla?.priority)} • Due ${esc(wf.priority_sla?.due_date)} • ${(Number(wf.confidence || 0) * 100).toFixed(0)}%</p></div>
-      <div class="p-3 rounded-xl border text-xs font-mono ${isLocked ? 'bg-signal-red/20 border-signal-red/50 text-red-200' : 'bg-signal-green/20 border-signal-green/50 text-green-200'}"><strong>POLICY (${esc(wf.policy_decision?.policy_version)}):</strong> ${esc(wf.policy_decision?.decision)}<br><span class="opacity-80">${esc((wf.policy_decision?.rule_ids || []).join(', '))}</span></div>
+      <div class="p-3 rounded-xl bg-cream-100 border border-cream-300 text-xs"><span class="text-ink-600 font-mono text-[10px] block mb-1">PRIORITY / DUE DATE / CONFIDENCE</span><p class="text-ink-950 font-mono">${esc(wf.priority_sla?.priority)} • Due ${esc(wf.priority_sla?.due_date)} • ${(Number(wf.confidence || 0) * 100).toFixed(0)}%</p></div>
+      <div class="p-3 rounded-xl border text-xs font-mono ${isLocked ? 'bg-signal-redSoft border-signal-red/40 text-signal-red' : 'bg-signal-greenSoft border-signal-green/40 text-signal-green'}"><strong>POLICY (${esc(wf.policy_decision?.policy_version)}):</strong> ${esc(wf.policy_decision?.decision)}<br><span class="opacity-85">${esc((wf.policy_decision?.rule_ids || []).join(', '))}</span></div>
     `;
     document.getElementById('offline-chk-wrap').classList.remove('hidden');
     document.getElementById('offline-chk-wrap').classList.add('flex');
@@ -398,9 +398,9 @@ function clearDraft() {
   document.getElementById('draft-actions').classList.add('hidden');
   document.getElementById('offline-chk-wrap').classList.add('hidden');
   document.getElementById('offline-chk-wrap').classList.remove('flex');
-  document.getElementById('draft-status-badge').className = 'px-2.5 py-1 rounded-full text-[11px] font-mono bg-ink-800 text-cream-300 border border-ink-700';
+  document.getElementById('draft-status-badge').className = 'px-2.5 py-1 rounded-full text-[11px] font-mono bg-cream-200 text-ink-800 border border-cream-300';
   document.getElementById('draft-status-badge').textContent = 'Awaiting Input';
-  document.getElementById('draft-content').innerHTML = `<div class="p-4 rounded-2xl bg-ink-900 border border-ink-800 text-cream-300 text-xs">Draft cleared.</div>`;
+  document.getElementById('draft-content').innerHTML = `<div class="p-4 rounded-2xl bg-cream-100 border border-cream-300 text-ink-700 text-xs">Draft cleared.</div>`;
 }
 
 async function confirmAndSubmitDraft() {
@@ -548,17 +548,18 @@ function renderTrace(runId) {
   const run = cachedRuns.find(r => r.run_id === runId) || cachedRuns[0];
   if (!run) return;
   document.getElementById('trace-pipeline').innerHTML = (run.steps || []).map(st => {
-    const color = st.status === 'blocked' ? 'border-signal-red/60 text-red-300'
-      : st.status === 'human_review' ? 'border-signal-amber/60 text-amber-300'
-      : 'border-ink-700 text-green-400';
+    const color = st.status === 'blocked' ? 'border-signal-red/50 text-signal-red bg-signal-redSoft'
+      : st.status === 'human_review' ? 'border-signal-amber/50 text-signal-amber bg-signal-amberSoft'
+      : 'border-cream-300 text-signal-green bg-cream-100';
+    const [bd, txt, bg] = color.split(' ');
     return `
-      <div class="p-3.5 rounded-2xl bg-ink-900 border ${color.split(' ')[0]}">
+      <div class="p-3.5 rounded-2xl ${bg} border ${bd}">
         <div class="flex items-center justify-between text-[10px] font-mono">
-          <span class="${color.split(' ')[1]} uppercase">${esc(st.status)}</span>
-          <span class="text-cream-400">${st.duration_ms}ms</span>
+          <span class="${txt} font-bold uppercase">${esc(st.status)}</span>
+          <span class="text-ink-600">${st.duration_ms}ms</span>
         </div>
-        <p class="font-semibold text-xs text-cream-50 mt-1">${esc(st.agent)}</p>
-        <p class="text-[11px] text-cream-300 mt-1 leading-snug">${esc(st.summary)}</p>
+        <p class="font-semibold text-xs text-ink-950 mt-1">${esc(st.agent)}</p>
+        <p class="text-[11px] text-ink-700 mt-1 leading-snug">${esc(st.summary)}</p>
       </div>`;
   }).join('');
 
@@ -574,15 +575,15 @@ function renderTrace(runId) {
 
   const ragEl = document.getElementById('trace-rag-evidence');
   ragEl.innerHTML = (run.rag_cases || []).length === 0
-    ? `<p class="text-cream-400">External retrieval skipped (protected case) or no matching precedent.</p>`
+    ? `<p class="text-ink-600">External retrieval skipped (protected case) or no matching precedent.</p>`
     : run.rag_cases.map(p => `
-      <div class="p-3 rounded-xl bg-ink-950 border border-ink-800">
+      <div class="p-3 rounded-xl bg-cream-50 border border-cream-300">
         <div class="flex justify-between font-mono text-[11px] mb-1">
-          <span class="text-cream-100 font-bold">${esc(p.grievance_id)}</span>
-          <span class="text-green-400">sim: ${Math.round((p.similarity || 0) * 100)}%</span>
+          <span class="text-ink-950 font-bold">${esc(p.grievance_id)}</span>
+          <span class="text-signal-green font-semibold">sim: ${Math.round((p.similarity || 0) * 100)}%</span>
         </div>
-        <p class="text-cream-300">${esc(p.subcategory)} • ${esc(p.locality)} (${esc(p.submission_date)})</p>
-        ${p.complaint_text ? `<p class="text-cream-400 mt-1">${esc(p.complaint_text)}</p>` : ''}
+        <p class="text-ink-800">${esc(p.subcategory)} • ${esc(p.locality)} (${esc(p.submission_date)})</p>
+        ${p.complaint_text ? `<p class="text-ink-600 mt-1">${esc(p.complaint_text)}</p>` : ''}
       </div>`).join('');
 }
 
@@ -610,13 +611,13 @@ async function renderMasterAndWebhooks() {
     ...(ana.notification_outbox || []).map(n => ({ status: n.delivery_status, time: (n.created_at || '').slice(11, 19), event: n.subject, target: n.channel, ref: n.case_id })),
   ];
   document.getElementById('webhook-log').innerHTML = items.length === 0
-    ? `<p class="text-cream-400">Confirm &amp; submit a complaint to trigger live mock work orders &amp; outbox dispatches.</p>`
+    ? `<p class="text-ink-600">Confirm &amp; submit a complaint to trigger live mock work orders &amp; outbox dispatches.</p>`
     : items.map(w => `
-      <div class="p-3 rounded-xl bg-ink-900 border border-ink-800">
-        <div class="flex justify-between text-[10px] mb-1"><span class="text-green-400 font-semibold">${esc(w.status)}</span><span class="text-cream-400">${esc(w.time)}</span></div>
-        <p class="text-cream-100 font-semibold">${esc(w.event)}</p>
-        <p class="text-cream-400 text-[10px] truncate mt-0.5">${esc(w.target)}</p>
-        <span class="inline-block mt-1.5 text-[10px] px-1.5 py-0.5 rounded bg-ink-800 text-cream-200">${esc(w.ref)}</span>
+      <div class="p-3 rounded-xl bg-cream-100 border border-cream-300">
+        <div class="flex justify-between text-[10px] mb-1"><span class="text-signal-green font-semibold">${esc(w.status)}</span><span class="text-ink-600">${esc(w.time)}</span></div>
+        <p class="text-ink-950 font-semibold">${esc(w.event)}</p>
+        <p class="text-ink-600 text-[10px] truncate mt-0.5">${esc(w.target)}</p>
+        <span class="inline-block mt-1.5 text-[10px] px-1.5 py-0.5 rounded bg-cream-200 text-ink-900">${esc(w.ref)}</span>
       </div>`).join('');
 }
 
@@ -654,11 +655,11 @@ async function drawExt1(box) {
       </div>
       ${lastInvalidPolicy ? `<div class="p-4 rounded-2xl bg-signal-redSoft border border-signal-red/40 text-xs text-signal-red"><b>REJECTED — Kept ${esc(lastInvalidPolicy.active_version)} Active:</b><ul class="list-disc ml-5 mt-1">${lastInvalidPolicy.errors.map(e => `<li>Row <b>${e.row}</b> (${esc(e.file)}): ${esc(e.cause)}</li>`).join('')}</ul></div>` : ''}
       ${c001 ? `
-        <div class="p-4 rounded-2xl bg-ink-950 text-cream-100 grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-          <div><span class="text-cream-400 font-mono block">CASE ID</span><b class="font-mono">${esc(c001.case_id)}</b></div>
-          <div><span class="text-cream-400 font-mono block">EFFECTIVE DEPT</span><b>${esc(c001.effective_department_id)} • ${esc(c001.effective_department)}</b></div>
-          <div><span class="text-cream-400 font-mono block">DUE (FROM ${esc(c001.original_submitted_on)})</span><b class="font-mono">${esc(c001.due_date)} (${c001.effective_sla_days}d)</b></div>
-          <div><span class="text-cream-400 font-mono block">MISSING FIELDS</span><b class="text-amber-300">${esc((c001.missing_fields || []).join(', ') || 'None')}</b></div>
+        <div class="p-4 rounded-2xl bg-cream-100 text-ink-950 border border-cream-300 grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+          <div><span class="text-ink-600 font-mono block">CASE ID</span><b class="font-mono">${esc(c001.case_id)}</b></div>
+          <div><span class="text-ink-600 font-mono block">EFFECTIVE DEPT</span><b>${esc(c001.effective_department_id)} • ${esc(c001.effective_department)}</b></div>
+          <div><span class="text-ink-600 font-mono block">DUE (FROM ${esc(c001.original_submitted_on)})</span><b class="font-mono">${esc(c001.due_date)} (${c001.effective_sla_days}d)</b></div>
+          <div><span class="text-ink-600 font-mono block">MISSING FIELDS</span><b class="text-signal-amber">${esc((c001.missing_fields || []).join(', ') || 'None')}</b></div>
         </div>` : ''}
       <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-cream-200">
         <span class="text-xs font-mono text-ink-600">Batch Verify 8,000 policy_cases.csv:</span>
@@ -727,9 +728,9 @@ async function drawExt3(box) {
           </div>
         </div>`).join('')}
       </div>
-      <div class="p-4 rounded-2xl bg-ink-950 text-cream-100 text-xs font-mono space-y-1.5 max-h-[220px] overflow-y-auto">
-        <p class="text-cream-400">TRANSFER HISTORY (Try TSK-LIGHT-2 → PWD → Elec):</p>
-        ${(data.transfers || []).map(x => `<div>${x.blocked_loop ? '<span class="text-red-400">[LOOP STOPPED]</span> ' : ''}${esc(x.task_id)}: ${esc(x.from_dept)} → ${esc(x.to_dept)} ${x.escalated_to ? `<span class="text-amber-300">Escalated to ${esc(x.escalated_to)}</span>` : ''}</div>`).join('') || '<p class="text-cream-400">No transfers yet.</p>'}
+      <div class="p-4 rounded-2xl bg-cream-100 text-ink-950 border border-cream-300 text-xs font-mono space-y-1.5 max-h-[220px] overflow-y-auto">
+        <p class="text-ink-600 font-semibold">TRANSFER HISTORY (Try TSK-LIGHT-2 → PWD → Elec):</p>
+        ${(data.transfers || []).map(x => `<div>${x.blocked_loop ? '<span class="text-signal-red font-bold">[LOOP STOPPED]</span> ' : ''}${esc(x.task_id)}: ${esc(x.from_dept)} → ${esc(x.to_dept)} ${x.escalated_to ? `<span class="text-signal-amber font-semibold">Escalated to ${esc(x.escalated_to)}</span>` : ''}</div>`).join('') || '<p class="text-ink-600">No transfers yet.</p>'}
       </div>
     </div>`;
 }
@@ -788,7 +789,7 @@ async function drawExt6(box) {
   box.innerHTML = `
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
       <div class="bg-cream-50 rounded-3xl p-5 border border-cream-300"><span class="text-[10px] font-mono text-ink-600">SINGLE-INCIDENT BURST</span><h4 class="font-bold text-base mt-1">${esc(dc.single_incident.area)}</h4><p class="text-xs text-ink-700 mt-1">${esc(dc.single_incident.reasoning)}</p></div>
-      <div class="bg-ink-950 text-cream-100 rounded-3xl p-5 border border-ink-800"><span class="text-[10px] font-mono text-amber-300">RECURRING HOTSPOT (MONTHS APART)</span><h4 class="font-bold text-base mt-1">${esc(dc.recurring_hotspot.area)}</h4><p class="text-xs text-cream-300 mt-1">${esc(dc.recurring_hotspot.possible_root_cause)}</p><p class="text-[11px] font-mono text-green-400 mt-2">Action: ${esc(dc.recurring_hotspot.recommendation)}</p></div>
+      <div class="bg-cream-50 text-ink-950 rounded-3xl p-5 border-2 border-ink-950/25"><span class="text-[10px] font-mono text-signal-amber font-bold">RECURRING HOTSPOT (MONTHS APART)</span><h4 class="font-bold text-base text-ink-950 mt-1">${esc(dc.recurring_hotspot.area)}</h4><p class="text-xs text-ink-700 mt-1">${esc(dc.recurring_hotspot.possible_root_cause)}</p><p class="text-[11px] font-mono text-signal-green font-semibold mt-2">Action: ${esc(dc.recurring_hotspot.recommendation)}</p></div>
     </div>
     <div class="bg-cream-50 rounded-3xl p-5 border border-cream-300 text-xs overflow-x-auto"><p class="font-mono text-ink-600 mb-2">REAL 800-ROW HISTORY HOTSPOTS:</p>${data.recurring_hotspots.slice(0, 6).map(h => `<div class="py-2 border-b border-cream-200 flex justify-between gap-4"><div><b>${esc(h.area)}</b> (${h.episode_count} episodes, ${h.total_cases} cases, ${h.span_days}d)</div><span class="font-mono text-ink-600">${esc(h.review_status)}</span></div>`).join('')}</div>`;
 }
@@ -809,7 +810,7 @@ async function drawExt7(box) {
         <button onclick="ext7Check()" class="px-4 py-2 rounded-xl bg-signal-amber text-white text-xs font-semibold">3. Run SLA Check</button>
         <button onclick="simClock=new Date(simClock.getTime()+13*3600*1000);switchExt('ext7')" class="px-4 py-2 rounded-xl bg-signal-red text-white text-xs font-semibold">Advance +13h (Miss Senior)</button>
       </div>
-      <div class="space-y-2">${(e.events || []).map(ev => `<div class="p-3 rounded-xl bg-ink-950 text-cream-100 text-xs font-mono"><b>${esc(ev.trigger_type)} (L${ev.from_level}→L${ev.to_level})</b>: ${esc(ev.from_owner)} → ${esc(ev.to_owner)}</div>`).join('') || '<p class="text-xs text-ink-600">No escalation events yet.</p>'}</div>
+      <div class="space-y-2">${(e.events || []).map(ev => `<div class="p-3 rounded-xl bg-cream-100 text-ink-950 border border-cream-300 text-xs font-mono"><b>${esc(ev.trigger_type)} (L${ev.from_level}→L${ev.to_level})</b>: ${esc(ev.from_owner)} → ${esc(ev.to_owner)}</div>`).join('') || '<p class="text-xs text-ink-600">No escalation events yet.</p>'}</div>
     </div>`;
 }
 async function ext7Dispute() { const r = await api('/api/v1/grievances/GRV-HF-007/disputes', { method: 'POST', body: { reason: 'Pothole washed out again.', sim_clock: simClock.toISOString() } }); showToast('Dispute', r.message, r.processed ? 'amber' : 'dark'); switchExt('ext7'); }

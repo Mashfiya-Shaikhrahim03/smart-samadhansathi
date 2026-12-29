@@ -73,20 +73,20 @@
   <!-- SCREEN 1: HOME / LANDING PAGE                             -->
   <!-- ========================================================= -->
   <div id="screen-home" class="min-h-screen flex flex-col bg-cream-100 fade-in">
-    <header class="sticky top-0 z-40 bg-ink-950/95 backdrop-blur text-cream-100 border-b border-ink-800">
+    <header class="sticky top-0 z-40 bg-cream-50/95 backdrop-blur text-ink-950 border-b border-cream-300">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between gap-4">
         <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-cream-100 text-ink-950 flex items-center justify-center font-extrabold text-lg">SS</div>
+          <div class="w-10 h-10 rounded-xl bg-ink-950 text-cream-50 flex items-center justify-center font-extrabold text-lg">SS</div>
           <div>
-            <span class="font-bold text-base tracking-tight text-cream-50 block leading-none">Smart SamadhanSathi</span>
-            <span class="text-[11px] font-mono text-cream-400">Government of Maharashtra · Autonomous Grievance Portal</span>
+            <span class="font-bold text-base tracking-tight text-ink-950 block leading-none">Smart SamadhanSathi</span>
+            <span class="text-[11px] font-mono text-ink-600">Government of Maharashtra · Autonomous Grievance Portal</span>
           </div>
         </div>
         <div class="flex items-center gap-2 sm:gap-3">
-          <button onclick="openAuth('login')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-cream-100 hover:bg-ink-800 border border-ink-700 transition-colors">
+          <button onclick="openAuth('login')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-ink-950 hover:bg-cream-200 border border-ink-950/25 transition-colors">
             Login
           </button>
-          <button onclick="openAuth('register')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-cream-100 text-ink-950 hover:bg-cream-200 transition-colors flex items-center gap-1.5">
+          <button onclick="openAuth('register')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-ink-950 text-cream-50 hover:bg-ink-800 transition-colors flex items-center gap-1.5">
             Register
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
           </button>
@@ -94,76 +94,76 @@
       </div>
     </header>
 
-    <section class="bg-ink-950 text-cream-100 border-b border-ink-800 relative overflow-hidden">
+    <section class="bg-cream-100 text-ink-950 border-b border-cream-300 relative overflow-hidden">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
         <div class="lg:col-span-7 space-y-6">
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-ink-900 border border-ink-700 text-xs font-mono text-cream-200">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cream-50 border border-cream-300 text-xs font-mono text-ink-900">
             <span class="w-2 h-2 rounded-full bg-signal-green pulse-dot"></span>
             PARADIGM SHIFT • MARATHI / HINDI / ENGLISH / TELUGU
           </div>
-          <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.1] text-cream-50">
-            From Submit-and-Wait to <span class="text-cream-300 underline decoration-signal-green decoration-4 underline-offset-4">Autonomous Redressal</span>.
+          <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.1] text-ink-950">
+            From Submit-and-Wait to <span class="text-ink-950 underline decoration-signal-green decoration-4 underline-offset-4">Autonomous Redressal</span>.
           </h1>
-          <p class="text-sm sm:text-base text-cream-300 max-w-2xl leading-relaxed">
+          <p class="text-sm sm:text-base text-ink-700 max-w-2xl leading-relaxed">
             An expert 8-agent LangGraph grievance ecosystem that understands messy voice &amp; text complaints, consults past RAG precedents, clusters duplicates with zero silent drops, enforces strict Sensitive Policy Gates, and executes all 7 HackFusion 4.0 extensions live.
           </p>
 
           <div class="flex flex-wrap items-center gap-3 pt-2">
-            <button onclick="openAuth('login')" class="px-6 py-3.5 rounded-2xl bg-signal-green hover:bg-emerald-700 text-white font-semibold text-sm flex items-center gap-2 shadow-lg transition-all">
+            <button onclick="openAuth('login')" class="px-6 py-3.5 rounded-2xl bg-ink-950 hover:bg-ink-800 text-cream-50 font-semibold text-sm flex items-center gap-2 shadow-sm transition-all">
               Sign In to Portal
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
             </button>
-            <button onclick="openAuth('register')" class="px-6 py-3.5 rounded-2xl bg-cream-100 hover:bg-cream-200 text-ink-950 font-semibold text-sm flex items-center gap-2 transition-all">
+            <button onclick="openAuth('register')" class="px-6 py-3.5 rounded-2xl bg-cream-50 hover:bg-cream-200 text-ink-950 border border-ink-950/30 font-semibold text-sm flex items-center gap-2 transition-all">
               Register Account
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
             </button>
           </div>
-          <p class="text-[11px] font-mono text-cream-400 pt-1">All Citizen, Officer, and Admin workspaces require authenticated sign-in.</p>
+          <p class="text-[11px] font-mono text-ink-600 pt-1">All Citizen, Officer, and Admin workspaces require authenticated sign-in.</p>
         </div>
 
         <div class="lg:col-span-5">
-          <div class="bg-ink-900 rounded-3xl p-6 border border-ink-700 shadow-2xl space-y-4">
+          <div class="bg-cream-50 rounded-3xl p-6 border border-cream-300 shadow-lg space-y-4">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-mono text-cream-300 uppercase">Autonomous Agent Flow</span>
-              <span class="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-signal-red/20 text-red-300 border border-signal-red/40">Policy Guard Active</span>
+              <span class="text-xs font-mono text-ink-700 font-semibold uppercase">Autonomous Agent Flow</span>
+              <span class="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-signal-redSoft text-signal-red border border-signal-red/30 font-semibold">Policy Guard Active</span>
             </div>
             <div class="space-y-2">
-              <div class="p-3.5 rounded-2xl bg-ink-950 border border-ink-800 flex items-center justify-between">
+              <div class="p-3.5 rounded-2xl bg-cream-100 border border-cream-300 flex items-center justify-between">
                 <div>
-                  <p class="text-xs font-bold text-cream-50">01. Conversational Intake</p>
-                  <p class="text-[11px] text-cream-400">Voice &amp; Text (मराठी / हिंदी / తెలుగు / EN)</p>
+                  <p class="text-xs font-bold text-ink-950">01. Conversational Intake</p>
+                  <p class="text-[11px] text-ink-600">Voice &amp; Text (मराठी / हिंदी / తెలుగు / EN)</p>
                 </div>
-                <span class="text-[10px] font-mono text-green-400">Draft Gate</span>
+                <span class="text-[10px] font-mono text-signal-green font-semibold">Draft Gate</span>
               </div>
-              <div class="flex justify-center text-cream-400">
+              <div class="flex justify-center text-ink-600">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3"/></svg>
               </div>
-              <div class="p-3.5 rounded-2xl bg-ink-950 border border-ink-800 flex items-center justify-between">
+              <div class="p-3.5 rounded-2xl bg-cream-100 border border-cream-300 flex items-center justify-between">
                 <div>
-                  <p class="text-xs font-bold text-cream-50">02. Vector RAG + Duplicate Cluster</p>
-                  <p class="text-[11px] text-cream-400">Top-K History • Zero Silent Drops</p>
+                  <p class="text-xs font-bold text-ink-950">02. Vector RAG + Duplicate Cluster</p>
+                  <p class="text-[11px] text-ink-600">Top-K History • Zero Silent Drops</p>
                 </div>
-                <span class="text-[10px] font-mono text-cream-300">800 Cases</span>
+                <span class="text-[10px] font-mono text-ink-700 font-semibold">800 Cases</span>
               </div>
-              <div class="flex justify-center text-cream-400">
+              <div class="flex justify-center text-ink-600">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3"/></svg>
               </div>
-              <div class="p-3.5 rounded-2xl bg-ink-950 border border-signal-red/40 flex items-center justify-between">
+              <div class="p-3.5 rounded-2xl bg-signal-redSoft border border-signal-red/35 flex items-center justify-between">
                 <div>
-                  <p class="text-xs font-bold text-cream-50">03. Master Policy Gatekeeper</p>
-                  <p class="text-[11px] text-red-300">Sensitive Cases NEVER Auto-Closed</p>
+                  <p class="text-xs font-bold text-ink-950">03. Master Policy Gatekeeper</p>
+                  <p class="text-[11px] text-signal-red">Sensitive Cases NEVER Auto-Closed</p>
                 </div>
-                <span class="text-[10px] font-mono text-red-400" id="home-policy-badge">V1 ACTIVE</span>
+                <span class="text-[10px] font-mono text-signal-red font-bold" id="home-policy-badge">V1 ACTIVE</span>
               </div>
-              <div class="flex justify-center text-cream-400">
+              <div class="flex justify-center text-ink-600">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3"/></svg>
               </div>
-              <div class="p-3.5 rounded-2xl bg-ink-950 border border-signal-green/40 flex items-center justify-between">
+              <div class="p-3.5 rounded-2xl bg-signal-greenSoft border border-signal-green/35 flex items-center justify-between">
                 <div>
-                  <p class="text-xs font-bold text-cream-50">04. Proactive SLA &amp; Tool Dispatch</p>
-                  <p class="text-[11px] text-green-300">Work Orders + Outbox + AI_SYSTEM Log</p>
+                  <p class="text-xs font-bold text-ink-950">04. Proactive SLA &amp; Tool Dispatch</p>
+                  <p class="text-[11px] text-signal-green">Work Orders + Outbox + AI_SYSTEM Log</p>
                 </div>
-                <span class="text-[10px] font-mono text-green-400">200 OK</span>
+                <span class="text-[10px] font-mono text-signal-green font-bold">200 OK</span>
               </div>
             </div>
           </div>
@@ -222,20 +222,20 @@
   <!-- ========================================================= -->
   <div id="screen-auth" class="hidden min-h-screen bg-cream-100 flex items-center justify-center p-4 sm:p-6 fade-in">
     <div class="max-w-4xl w-full bg-cream-50 rounded-3xl border border-cream-300 shadow-xl overflow-hidden grid grid-cols-1 md:grid-cols-12">
-      <div class="md:col-span-5 bg-ink-950 text-cream-100 p-7 flex flex-col justify-between">
+      <div class="md:col-span-5 bg-cream-200 text-ink-950 p-7 flex flex-col justify-between border-b md:border-b-0 md:border-r border-cream-300">
         <div>
-          <button onclick="showScreen('home')" class="inline-flex items-center gap-1.5 text-xs font-mono text-cream-300 hover:text-cream-50 mb-8 transition-colors">
+          <button onclick="showScreen('home')" class="inline-flex items-center gap-1.5 text-xs font-mono text-ink-700 hover:text-ink-950 mb-8 transition-colors">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 17l-5-5m0 0l5-5m-5 5h12"/></svg>
             Back to Home
           </button>
-          <div class="w-11 h-11 rounded-2xl bg-cream-100 text-ink-950 flex items-center justify-center font-extrabold text-lg mb-4">SS</div>
-          <h2 class="text-2xl font-extrabold text-cream-50 tracking-tight">Smart SamadhanSathi Access</h2>
-          <p class="text-xs text-cream-300 mt-2 leading-relaxed">
+          <div class="w-11 h-11 rounded-2xl bg-ink-950 text-cream-50 flex items-center justify-center font-extrabold text-lg mb-4">SS</div>
+          <h2 class="text-2xl font-extrabold text-ink-950 tracking-tight">Smart SamadhanSathi Access</h2>
+          <p class="text-xs text-ink-700 mt-2 leading-relaxed">
             Sign in with your Citizen, Department Officer, or System Administrator account. All workspaces and data endpoints are protected by role-based access control.
           </p>
         </div>
-        <div class="mt-8 space-y-2 pt-6 border-t border-ink-800 text-[11px] font-mono text-cream-400">
-          <p class="text-cream-200 font-semibold uppercase">Security &amp; Access Rules</p>
+        <div class="mt-8 space-y-2 pt-6 border-t border-cream-300 text-[11px] font-mono text-ink-700">
+          <p class="text-ink-950 font-semibold uppercase">Security &amp; Access Rules</p>
           <p>• Citizens see only their own complaints.</p>
           <p>• Officers require directory verification &amp; Admin approval.</p>
           <p>• Admins require ADMIN_SETUP_KEY to create accounts.</p>
@@ -309,71 +309,71 @@
   <div id="screen-app" class="hidden min-h-screen flex bg-cream-100">
     <div id="mobile-backdrop" onclick="toggleMobileSidebar()" class="fixed inset-0 bg-ink-950/60 z-40 hidden lg:hidden"></div>
 
-    <aside id="app-sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-64 bg-ink-950 text-cream-100 border-r border-ink-800 flex flex-col justify-between transition-all duration-200 -translate-x-full lg:translate-x-0 shrink-0">
+    <aside id="app-sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-64 bg-cream-50 text-ink-950 border-r border-cream-300 flex flex-col justify-between transition-all duration-200 -translate-x-full lg:translate-x-0 shrink-0">
       <div class="flex flex-col overflow-y-auto">
-        <div class="px-4 py-4 border-b border-ink-800 flex items-center justify-between gap-2">
+        <div class="px-4 py-4 border-b border-cream-300 flex items-center justify-between gap-2">
           <div class="flex items-center gap-2.5 overflow-hidden">
-            <div class="w-9 h-9 rounded-xl bg-cream-100 text-ink-950 flex items-center justify-center font-extrabold text-sm shrink-0">SS</div>
+            <div class="w-9 h-9 rounded-xl bg-ink-950 text-cream-50 flex items-center justify-center font-extrabold text-sm shrink-0">SS</div>
             <div class="sidebar-label truncate">
-              <p class="font-bold text-sm text-cream-50 leading-none">Smart SamadhanSathi</p>
-              <p class="text-[10px] font-mono text-cream-400 mt-1">Civic Command</p>
+              <p class="font-bold text-sm text-ink-950 leading-none">Smart SamadhanSathi</p>
+              <p class="text-[10px] font-mono text-ink-600 mt-1">Civic Command</p>
             </div>
           </div>
-          <button onclick="toggleDesktopSidebar()" title="Collapse / Expand Sidebar" class="hidden lg:flex p-1.5 rounded-lg bg-ink-900 hover:bg-ink-800 text-cream-300 border border-ink-700" id="collapse-arrow-btn">
+          <button onclick="toggleDesktopSidebar()" title="Collapse / Expand Sidebar" class="hidden lg:flex p-1.5 rounded-lg bg-cream-100 hover:bg-cream-200 text-ink-900 border border-cream-300" id="collapse-arrow-btn">
             <svg class="w-4 h-4 transition-transform duration-200" id="collapse-arrow-icon" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
           </button>
-          <button onclick="toggleMobileSidebar()" class="lg:hidden p-1.5 rounded-lg bg-ink-900 text-cream-300">
+          <button onclick="toggleMobileSidebar()" class="lg:hidden p-1.5 rounded-lg bg-cream-100 text-ink-900">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
           </button>
         </div>
 
         <nav class="p-3 space-y-1.5" aria-label="Dashboard Sidebar">
-          <p class="sidebar-label px-3 pt-2 pb-1 text-[10px] font-mono uppercase tracking-wider text-cream-400">Workspace</p>
+          <p class="sidebar-label px-3 pt-2 pb-1 text-[10px] font-mono uppercase tracking-wider text-ink-600">Workspace</p>
 
-          <button onclick="switchTab('overview')" id="side-overview" class="side-btn sidebar-center w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition-all bg-cream-100 text-ink-950">
+          <button onclick="switchTab('overview')" id="side-overview" class="side-btn sidebar-center w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition-all bg-ink-950 text-cream-50">
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0h6"/></svg>
             <span class="sidebar-label flex-1 text-left">Dashboard Home</span>
           </button>
 
-          <button onclick="switchTab('citizen')" id="side-citizen" class="side-btn sidebar-center w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-cream-200 hover:bg-ink-800 transition-all">
+          <button onclick="switchTab('citizen')" id="side-citizen" class="side-btn sidebar-center w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-ink-800 hover:bg-cream-200 transition-all">
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
             <span class="sidebar-label flex-1 text-left">Citizen Intake</span>
           </button>
 
-          <button onclick="switchTab('officer')" id="side-officer" class="side-btn sidebar-center w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-cream-200 hover:bg-ink-800 transition-all">
+          <button onclick="switchTab('officer')" id="side-officer" class="side-btn sidebar-center w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-ink-800 hover:bg-cream-200 transition-all">
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
             <span class="sidebar-label flex-1 text-left">Officer Queue</span>
             <span id="side-queue-badge" class="sidebar-label px-1.5 py-0.5 rounded-full text-[10px] bg-signal-red text-white font-mono">0</span>
           </button>
 
-          <p class="sidebar-label px-3 pt-4 pb-1 text-[10px] font-mono uppercase tracking-wider text-cream-400" id="side-sec-obs">Observability &amp; Data</p>
+          <p class="sidebar-label px-3 pt-4 pb-1 text-[10px] font-mono uppercase tracking-wider text-ink-600" id="side-sec-obs">Observability &amp; Data</p>
 
-          <button onclick="switchTab('trace')" id="side-trace" class="side-btn sidebar-center w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-cream-200 hover:bg-ink-800 transition-all">
+          <button onclick="switchTab('trace')" id="side-trace" class="side-btn sidebar-center w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-ink-800 hover:bg-cream-200 transition-all">
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
             <span class="sidebar-label flex-1 text-left">Observability &amp; CoT</span>
           </button>
 
-          <button onclick="switchTab('master')" id="side-master" class="side-btn sidebar-center w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-cream-200 hover:bg-ink-800 transition-all">
+          <button onclick="switchTab('master')" id="side-master" class="side-btn sidebar-center w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-ink-800 hover:bg-cream-200 transition-all">
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4"/></svg>
             <span class="sidebar-label flex-1 text-left">Master &amp; Webhooks</span>
           </button>
 
-          <button onclick="switchTab('extensions')" id="side-extensions" class="side-btn sidebar-center w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-cream-200 hover:bg-ink-800 transition-all">
+          <button onclick="switchTab('extensions')" id="side-extensions" class="side-btn sidebar-center w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-ink-800 hover:bg-cream-200 transition-all">
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg>
             <span class="sidebar-label flex-1 text-left">7 Extensions Lab</span>
           </button>
         </nav>
       </div>
 
-      <div class="p-3 border-t border-ink-800 space-y-2">
-        <div class="sidebar-center flex items-center gap-2.5 px-2 py-2 rounded-xl bg-ink-900 border border-ink-800">
-          <div id="user-avatar" class="w-8 h-8 rounded-lg bg-signal-green text-white flex items-center justify-center font-bold text-xs shrink-0">TR</div>
+      <div class="p-3 border-t border-cream-300 space-y-2">
+        <div class="sidebar-center flex items-center gap-2.5 px-2 py-2 rounded-xl bg-cream-100 border border-cream-300">
+          <div id="user-avatar" class="w-8 h-8 rounded-lg bg-ink-950 text-cream-50 flex items-center justify-center font-bold text-xs shrink-0">SS</div>
           <div class="sidebar-label overflow-hidden">
-            <p id="user-display-name" class="text-xs font-bold text-cream-50 truncate">User</p>
-            <p id="user-display-role" class="text-[10px] font-mono text-green-400">Signed Out</p>
+            <p id="user-display-name" class="text-xs font-bold text-ink-950 truncate">User</p>
+            <p id="user-display-role" class="text-[10px] font-mono text-signal-green">Signed Out</p>
           </div>
         </div>
-        <button onclick="logoutToHome()" class="sidebar-center w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-red-300 hover:bg-signal-red/20 transition-colors">
+        <button onclick="logoutToHome()" class="sidebar-center w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-signal-red hover:bg-signal-redSoft transition-colors">
           <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
           <span class="sidebar-label">Logout / Home</span>
         </button>
@@ -417,11 +417,11 @@
       <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-6">
         <!-- LIVE KPI STRIP -->
         <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-          <div class="bg-ink-950 text-cream-100 rounded-2xl p-4 border border-ink-800 shadow-sm">
-            <p class="text-[11px] font-mono uppercase tracking-wider text-cream-300">Active Cases</p>
+          <div class="bg-cream-50 text-ink-950 rounded-2xl p-4 border-2 border-ink-950/20 shadow-sm">
+            <p class="text-[11px] font-mono uppercase tracking-wider text-ink-600">Active Cases</p>
             <div class="flex items-baseline justify-between mt-1">
-              <span class="text-2xl sm:text-3xl font-bold" id="kpi-total">0</span>
-              <span class="text-[11px] text-green-400 font-mono">100% traced</span>
+              <span class="text-2xl sm:text-3xl font-bold text-ink-950" id="kpi-total">0</span>
+              <span class="text-[11px] text-signal-green font-mono font-semibold">100% traced</span>
             </div>
           </div>
           <div class="bg-cream-50 rounded-2xl p-4 border border-cream-300 shadow-sm">
@@ -460,13 +460,13 @@
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                <button onclick="switchTab('citizen')" class="group text-left p-4 rounded-2xl bg-ink-950 text-cream-100 hover:bg-ink-900 transition-all flex items-center justify-between gap-3">
+                <button onclick="switchTab('citizen')" class="group text-left p-4 rounded-2xl bg-cream-100 border border-cream-300 hover:border-ink-950 transition-all flex items-center justify-between gap-3">
                   <div>
-                    <span class="text-[10px] font-mono text-green-400">STEP 01 • VOICE &amp; TEXT</span>
-                    <p class="font-bold text-sm mt-0.5">File Citizen Grievance</p>
-                    <p class="text-[11px] text-cream-300 mt-1">Marathi, Hindi, Telugu &amp; English intake.</p>
+                    <span class="text-[10px] font-mono text-signal-green font-semibold">STEP 01 • VOICE &amp; TEXT</span>
+                    <p class="font-bold text-sm text-ink-950 mt-0.5">File Citizen Grievance</p>
+                    <p class="text-[11px] text-ink-600 mt-1">Marathi, Hindi, Telugu &amp; English intake.</p>
                   </div>
-                  <svg class="w-5 h-5 text-cream-300 group-hover:translate-x-1 transition-transform shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+                  <svg class="w-5 h-5 text-ink-700 group-hover:translate-x-1 transition-transform shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
                 </button>
                 <button onclick="switchTab('officer')" class="group text-left p-4 rounded-2xl bg-cream-100 border border-cream-300 hover:border-ink-950 transition-all flex items-center justify-between gap-3">
                   <div>
@@ -495,23 +495,23 @@
               </div>
             </div>
 
-            <div class="lg:col-span-4 bg-ink-950 text-cream-100 rounded-3xl p-6 border border-ink-800 space-y-4">
-              <h3 class="font-bold text-base text-cream-50">Proactive SLA Health</h3>
+            <div class="lg:col-span-4 bg-cream-50 text-ink-950 rounded-3xl p-6 border border-cream-300 space-y-4">
+              <h3 class="font-bold text-base text-ink-950">Proactive SLA Health</h3>
               <div class="space-y-3.5 text-xs">
                 <div>
-                  <div class="flex justify-between mb-1"><span>Electrical Dept</span><span class="text-green-400 font-mono">94% On-Time</span></div>
-                  <div class="w-full h-2 rounded-full bg-ink-800 overflow-hidden"><div class="h-full bg-signal-green rounded-full" style="width:94%"></div></div>
+                  <div class="flex justify-between mb-1"><span class="text-ink-900 font-medium">Electrical Dept</span><span class="text-signal-green font-mono font-semibold">94% On-Time</span></div>
+                  <div class="w-full h-2 rounded-full bg-cream-200 overflow-hidden"><div class="h-full bg-signal-green rounded-full" style="width:94%"></div></div>
                 </div>
                 <div>
-                  <div class="flex justify-between mb-1"><span>Water Supply Dept</span><span class="text-red-400 font-mono">Breach Risk (82%)</span></div>
-                  <div class="w-full h-2 rounded-full bg-ink-800 overflow-hidden"><div class="h-full bg-signal-red rounded-full" style="width:82%"></div></div>
+                  <div class="flex justify-between mb-1"><span class="text-ink-900 font-medium">Water Supply Dept</span><span class="text-signal-red font-mono font-semibold">Breach Risk (82%)</span></div>
+                  <div class="w-full h-2 rounded-full bg-cream-200 overflow-hidden"><div class="h-full bg-signal-red rounded-full" style="width:82%"></div></div>
                 </div>
                 <div>
-                  <div class="flex justify-between mb-1"><span>Road Inspection Cell</span><span class="text-amber-300 font-mono">Human Queue (75%)</span></div>
-                  <div class="w-full h-2 rounded-full bg-ink-800 overflow-hidden"><div class="h-full bg-signal-amber rounded-full" style="width:75%"></div></div>
+                  <div class="flex justify-between mb-1"><span class="text-ink-900 font-medium">Road Inspection Cell</span><span class="text-signal-amber font-mono font-semibold">Human Queue (75%)</span></div>
+                  <div class="w-full h-2 rounded-full bg-cream-200 overflow-hidden"><div class="h-full bg-signal-amber rounded-full" style="width:75%"></div></div>
                 </div>
               </div>
-              <div class="pt-3 border-t border-ink-800 text-[11px] font-mono text-cream-300">
+              <div class="pt-3 border-t border-cream-300 text-[11px] font-mono text-ink-600">
                 Synthetic Nanded district demo data. No real external contacts are messaged.
               </div>
             </div>
@@ -521,16 +521,16 @@
         <!-- VIEW 1: CITIZEN CONVERSATIONAL PORTAL -->
         <section id="view-citizen" class="tab-view hidden fade-in grid grid-cols-1 lg:grid-cols-12 gap-6">
           <div class="lg:col-span-7 flex flex-col bg-cream-50 rounded-3xl border border-cream-300 shadow-sm overflow-hidden">
-            <div class="bg-ink-950 text-cream-100 px-5 py-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="bg-cream-200 text-ink-950 px-5 py-4 border-b border-cream-300 flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 class="font-bold text-base">Conversational Intake Agent</h2>
-                <p class="text-xs text-cream-300">Speak or type casually in Marathi, Hindi, Telugu, or English.</p>
+                <h2 class="font-bold text-base text-ink-950">Conversational Intake Agent</h2>
+                <p class="text-xs text-ink-700">Speak or type casually in Marathi, Hindi, Telugu, or English.</p>
               </div>
-              <div class="flex items-center gap-1 bg-ink-800 p-1 rounded-xl border border-ink-700">
-                <button onclick="setLang('English')" id="lang-English" class="lang-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-cream-100 text-ink-950">EN</button>
-                <button onclick="setLang('Marathi')" id="lang-Marathi" class="lang-btn px-2.5 py-1 rounded-lg text-xs font-medium text-cream-200 hover:bg-ink-700">मराठी</button>
-                <button onclick="setLang('Hindi')" id="lang-Hindi" class="lang-btn px-2.5 py-1 rounded-lg text-xs font-medium text-cream-200 hover:bg-ink-700">हिंदी</button>
-                <button onclick="setLang('Telugu')" id="lang-Telugu" class="lang-btn px-2.5 py-1 rounded-lg text-xs font-medium text-cream-200 hover:bg-ink-700">తెలుగు</button>
+              <div class="flex items-center gap-1 bg-cream-50 p-1 rounded-xl border border-cream-300">
+                <button onclick="setLang('English')" id="lang-English" class="lang-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-ink-950 text-cream-50">EN</button>
+                <button onclick="setLang('Marathi')" id="lang-Marathi" class="lang-btn px-2.5 py-1 rounded-lg text-xs font-medium text-ink-800 hover:bg-cream-200">मराठी</button>
+                <button onclick="setLang('Hindi')" id="lang-Hindi" class="lang-btn px-2.5 py-1 rounded-lg text-xs font-medium text-ink-800 hover:bg-cream-200">हिंदी</button>
+                <button onclick="setLang('Telugu')" id="lang-Telugu" class="lang-btn px-2.5 py-1 rounded-lg text-xs font-medium text-ink-800 hover:bg-cream-200">తెలుగు</button>
               </div>
             </div>
 
@@ -566,25 +566,25 @@
           </div>
 
           <div class="lg:col-span-5 flex flex-col gap-6">
-            <div class="bg-ink-950 text-cream-100 rounded-3xl p-5 border border-ink-800 shadow-sm">
+            <div class="bg-cream-50 text-ink-950 rounded-3xl p-5 border border-cream-300 shadow-sm">
               <div class="flex items-center justify-between mb-4">
                 <div>
-                  <span class="text-[11px] font-mono uppercase tracking-wider text-cream-300">Confirmation Gate</span>
-                  <h3 class="font-bold text-base text-cream-50">Structured Grievance Draft</h3>
+                  <span class="text-[11px] font-mono uppercase tracking-wider text-ink-600">Confirmation Gate</span>
+                  <h3 class="font-bold text-base text-ink-950">Structured Grievance Draft</h3>
                 </div>
-                <span id="draft-status-badge" class="px-2.5 py-1 rounded-full text-[11px] font-mono bg-ink-800 text-cream-300 border border-ink-700">Awaiting Input</span>
+                <span id="draft-status-badge" class="px-2.5 py-1 rounded-full text-[11px] font-mono bg-cream-200 text-ink-800 border border-cream-300">Awaiting Input</span>
               </div>
               <div id="draft-content" class="space-y-3 text-sm">
-                <div class="p-4 rounded-2xl bg-ink-900 border border-ink-800 text-cream-300 text-xs leading-relaxed">
-                  Submit a complaint or tap a <strong class="text-cream-100">Demo Scenario</strong> chip. Your structured payload appears here before final submission.
+                <div class="p-4 rounded-2xl bg-cream-100 border border-cream-300 text-ink-700 text-xs leading-relaxed">
+                  Submit a complaint or tap a <strong class="text-ink-950">Demo Scenario</strong> chip. Your structured payload appears here before final submission.
                 </div>
               </div>
-              <label class="hidden items-center gap-2 text-xs text-cream-300 mt-3 cursor-pointer" id="offline-chk-wrap">
+              <label class="hidden items-center gap-2 text-xs text-ink-700 mt-3 cursor-pointer" id="offline-chk-wrap">
                 <input type="checkbox" id="sim-offline-chk" class="accent-signal-amber" /> Simulate connection drop (Ext 5 idempotent retry)
               </label>
-              <div id="draft-actions" class="hidden mt-4 pt-4 border-t border-ink-800 flex items-center gap-3">
+              <div id="draft-actions" class="hidden mt-4 pt-4 border-t border-cream-300 flex items-center gap-3">
                 <button onclick="confirmAndSubmitDraft()" class="flex-1 py-2.5 px-4 rounded-xl bg-signal-green hover:bg-emerald-700 text-white font-semibold text-sm transition-colors">Confirm &amp; File</button>
-                <button onclick="clearDraft()" class="py-2.5 px-4 rounded-xl bg-ink-800 hover:bg-ink-700 text-cream-200 font-medium text-sm transition-colors">Clear</button>
+                <button onclick="clearDraft()" class="py-2.5 px-4 rounded-xl bg-cream-200 hover:bg-cream-300 text-ink-950 font-medium text-sm transition-colors">Clear</button>
               </div>
             </div>
 
@@ -600,12 +600,12 @@
 
         <!-- VIEW 2: OFFICER / ADMIN QUEUE -->
         <section id="view-officer" class="tab-view hidden fade-in space-y-6">
-          <div class="bg-ink-950 text-cream-100 rounded-2xl p-5 border border-ink-800 flex flex-wrap items-center justify-between gap-4">
+          <div class="bg-cream-50 text-ink-950 rounded-2xl p-5 border border-cream-300 flex flex-wrap items-center justify-between gap-4">
             <div>
-              <h3 class="font-bold text-base text-cream-50">Proactive SLA Breach &amp; Policy Queue</h3>
-              <p class="text-xs text-cream-300 mt-0.5">Citizen identities masked. Zero silent duplicate drops—every citizen retains a unique Reference ID.</p>
+              <h3 class="font-bold text-base text-ink-950">Proactive SLA Breach &amp; Policy Queue</h3>
+              <p class="text-xs text-ink-700 mt-0.5">Citizen identities masked. Zero silent duplicate drops—every citizen retains a unique Reference ID.</p>
             </div>
-            <button onclick="switchTab('trace')" class="px-4 py-2 rounded-xl bg-cream-100 text-ink-950 text-xs font-semibold hover:bg-cream-200 flex items-center gap-1.5">
+            <button onclick="switchTab('trace')" class="px-4 py-2 rounded-xl bg-ink-950 text-cream-50 text-xs font-semibold hover:bg-ink-800 flex items-center gap-1.5">
               <span>Inspect CoT Logs</span>
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
             </button>
@@ -623,27 +623,27 @@
 
         <!-- VIEW 3: OBSERVABILITY & CoT -->
         <section id="view-trace" class="tab-view hidden fade-in space-y-6">
-          <div class="bg-ink-950 text-cream-100 rounded-3xl p-6 border border-ink-800">
+          <div class="bg-cream-50 text-ink-950 rounded-3xl p-6 border border-cream-300 shadow-sm">
             <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
               <div>
-                <span id="obs-langfuse-pill" class="text-[11px] font-mono uppercase tracking-wider text-green-400">Live Observability • 8-Agent LangGraph</span>
-                <h2 class="text-xl font-bold text-cream-50 mt-0.5">Agentic Pipeline &amp; Structured Audit Trace</h2>
+                <span id="obs-langfuse-pill" class="text-[11px] font-mono uppercase tracking-wider text-signal-green font-semibold">Live Observability • 8-Agent LangGraph</span>
+                <h2 class="text-xl font-bold text-ink-950 mt-0.5">Agentic Pipeline &amp; Structured Audit Trace</h2>
               </div>
-              <select id="trace-selector" onchange="renderTrace(this.value)" class="bg-ink-900 text-cream-100 border border-ink-700 rounded-xl px-4 py-2 text-xs font-mono max-w-full"></select>
+              <select id="trace-selector" onchange="renderTrace(this.value)" class="bg-cream-100 text-ink-950 border border-cream-300 rounded-xl px-4 py-2 text-xs font-mono max-w-full"></select>
             </div>
 
             <div id="trace-pipeline" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-6"></div>
 
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-              <div class="bg-ink-900 rounded-2xl p-4 border border-ink-800">
+              <div class="bg-cream-100 rounded-2xl p-4 border border-cream-300">
                 <div class="flex items-center justify-between mb-2">
-                  <span class="text-xs font-mono font-semibold text-cream-200">AI_SYSTEM Mandatory Audit Log</span>
-                  <button onclick="copyAuditJson()" class="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-ink-800 hover:bg-ink-700 text-cream-200">Copy JSON</button>
+                  <span class="text-xs font-mono font-semibold text-ink-950">AI_SYSTEM Mandatory Audit Log</span>
+                  <button onclick="copyAuditJson()" class="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-ink-950 hover:bg-ink-800 text-cream-50">Copy JSON</button>
                 </div>
-                <pre id="trace-json-output" class="text-[11px] sm:text-xs font-mono text-green-300 overflow-x-auto leading-relaxed whitespace-pre-wrap max-h-[380px]"></pre>
+                <pre id="trace-json-output" class="text-[11px] sm:text-xs font-mono text-ink-900 overflow-x-auto leading-relaxed whitespace-pre-wrap max-h-[380px]"></pre>
               </div>
-              <div class="bg-ink-900 rounded-2xl p-4 border border-ink-800">
-                <span class="text-xs font-mono font-semibold text-cream-200 block mb-2">Retrieved Case Memory (RAG Citations)</span>
+              <div class="bg-cream-100 rounded-2xl p-4 border border-cream-300">
+                <span class="text-xs font-mono font-semibold text-ink-950 block mb-2">Retrieved Case Memory (RAG Citations)</span>
                 <div id="trace-rag-evidence" class="space-y-2.5 text-xs"></div>
               </div>
             </div>
@@ -676,9 +676,9 @@
             </div>
           </div>
 
-          <div class="lg:col-span-4 bg-ink-950 text-cream-100 rounded-3xl p-5 border border-ink-800">
-            <h3 class="font-bold text-base text-cream-50 mb-1">Mock Webhook &amp; Outbox Log</h3>
-            <p class="text-xs text-cream-300 mb-4">Real local backend tool executions.</p>
+          <div class="lg:col-span-4 bg-cream-50 text-ink-950 rounded-3xl p-5 border border-cream-300 shadow-sm">
+            <h3 class="font-bold text-base text-ink-950 mb-1">Mock Webhook &amp; Outbox Log</h3>
+            <p class="text-xs text-ink-600 mb-4">Real local backend tool executions.</p>
             <div id="webhook-log" class="space-y-3 text-xs font-mono max-h-[440px] overflow-y-auto"></div>
           </div>
         </section>
