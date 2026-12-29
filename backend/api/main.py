@@ -625,6 +625,7 @@ def policy_status():
             "fields": len(snap["fields"]),
         },
         "fields": list(snap["fields"].values()),
+        "categories": list(snap["categories"].values()),
         "available_versions": list(list_available_versions().keys()),
         "invalid_v3_files": [p.name for p in list_invalid_v3_files()],
         "log": get_policy_log(limit=25),
