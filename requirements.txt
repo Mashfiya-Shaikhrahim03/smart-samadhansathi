@@ -1,29 +1,34 @@
-# Web API & server (serves FastAPI /api/v1/* + Black & Cream SPA)
+# Frontend (use a recent version: voice input needs st.audio_input)
+streamlit
+
+# Backend API
 fastapi
 uvicorn
-python-multipart
+
+# Data validation and settings
 pydantic
 python-dotenv
-httpx
+pandas
 
-# Agent orchestration & observability
+# LLM and speech-to-text (main engine)
+groq
+
+# Text-to-speech (main engine)
+edge-tts
+
+# Agent workflow and tracing
 langgraph
 langfuse
 
-# Data & image verification
-pandas
-numpy
-pillow
+# Embeddings and clustering (installs PyTorch, large download)
+sentence-transformers
+scikit-learn
 
-# AI providers & voice
-groq
-google-genai
-edge-tts
-
-# Database & HTTP alerts
+# Database and auth
 supabase
+
+# Telegram alerts and Bhashini calls (speech-to-text backup)
 requests
 
-# Legacy streamlit compatibility & testing
-streamlit
+# Development
 pytest
