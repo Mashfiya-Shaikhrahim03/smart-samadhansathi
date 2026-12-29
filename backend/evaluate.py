@@ -15,7 +15,7 @@ from backend.databases.grievances import load_categories, load_localities
 from backend.services.tracing import langfuse, new_trace_id
 
 parser = argparse.ArgumentParser()
-parser.add_argument("--file", default="tests/messy_cases.csv")
+parser.add_argument("--file", default="backend/tests/messy_cases.csv")
 parser.add_argument("--history", type=int, help="test N random history records")
 parser.add_argument("--wait", type=float, default=12, help="seconds between cases (free API limits)")
 args = parser.parse_args()
@@ -81,7 +81,7 @@ for number, case in enumerate(cases, 1):
     if number < len(cases):
         time.sleep(args.wait)
 
-with open("evaluation_results.csv", "w", encoding="utf-8-sig", newline="") as f:
+with open("backend/data/evaluation_results.csv", "w", encoding="utf-8-sig", newline="") as f:
     columns = ["complaint", "model", "category", "department", "place", "sensitive",
                "got_category", "got_locality", "urgency", "error"]
     writer = csv.DictWriter(f, fieldnames=columns)
@@ -96,5 +96,5 @@ failed = sum("error" in r for r in results)
 if failed:
     print(f"{failed} cases failed with an error and are not counted above")
 print("Models used:", {m: used.count(m) for m in set(used)})
-print("Details saved in evaluation_results.csv")
+print("Details saved in backend/data/evaluation_results.csv")
 langfuse().flush()

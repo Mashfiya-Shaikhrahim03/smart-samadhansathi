@@ -262,16 +262,14 @@ flowchart LR
 
 Design rule: the AI proposes, the code decides. Sensitive cases are never auto-closed, RAG results are evidence only, and the citizen must confirm before anything is filed.
 
-## 13. Project structure (2 main folders: `backend/` and `frontend/`)
+## 13. Project structure (ONLY 2 project folders: `backend/` and `frontend/`)
 
 ```
 SAMADHAN_SATHI/
 ├── app.py                        # Streamlit entrypoint & role-gated router
-├── evaluate.py                   # Evaluates Intake & Policy agents
 ├── requirements.txt
 ├── README.md
-├── mock_data/                    # Supplied HackFusion 4.0 V2/V3/V4 + invalid_V3 snapshots
-├── tests/                        # pytest suite (test_extensions.py, test_policy.py, CSVs)
+├── .gitignore
 ├── backend/
 │   ├── agents/                   # intake.py (Agent 1), policy.py (Agent 3)
 │   ├── databases/                # config.py, db.py, grievances.py, officers.py, chats.py
@@ -279,7 +277,11 @@ SAMADHAN_SATHI/
 │   │                             # ext_store, grouping, hotspots, memory, notify, offline_queue,
 │   │                             # policy_engine, security_guard, sla, tasks, tracing, verification
 │   ├── scripts/                  # build_case_memory, check_sla, telegram_setup, test_*
-│   └── sql/                      # 01_base_schema.sql .. 07_hackfusion_extensions.sql
+│   ├── sql/                      # 01_base_schema.sql .. 07_hackfusion_extensions.sql
+│   ├── data/                     # raw/ CSVs, evaluation_results.csv (runtime/ & demo_photos/ gitignored)
+│   ├── mock_data/                # HackFusion 4.0 V2/V3/V4 + invalid_V3 snapshots
+│   ├── tests/                    # test_extensions.py, test_policy.py, evaluation CSVs
+│   └── evaluate.py               # Evaluates Intake & Policy agents
 └── frontend/
     ├── theme.py                  # Rich Cream, Royal Navy, Saffron Gold & Emerald Govt UI system
     ├── screens/                  # home (shutter login), citizen, officer, admin, extensions_screen
@@ -347,7 +349,7 @@ Open **Extensions Lab** (`/extensions`) from the Home bar, Citizen sidebar, Offi
 | **07** | **Reopening & Escalating Missed Deadlines** | `src/services/escalation.py` | Citizen disputes reopen the **same grievance ID**; dispute or missed SLA escalates one level (`Duty Officer → Supervisor → Senior Officer → Human Intervention Flag`) using active policy `escalation_hours` (`24|12` default, per-category in V4); unique `trigger_key` ensures each trigger runs once; simulated clock preserves original age, deadlines, and full timeline. |
 
 ### Verification Results (HackFusion 4.0 + Audit Fixes)
-- `python -m pytest tests/test_extensions.py -v` → **9/9 passed** (including all 4 `invalid_V3/*.csv` rejections, all 24,000 rows of `mock_data/V2–V4/policy_cases.csv`, Ext 2–7 end-to-end checks, and audit regression checks).
-- `python -m tests.test_policy` → **11/11 passed**.
+- `python -m pytest backend/tests/test_extensions.py -v` → **9/9 passed** (including all 4 `invalid_V3/*.csv` rejections, all 24,000 rows of `backend/mock_data/V2–V4/policy_cases.csv`, Ext 2–7 end-to-end checks, and audit regression checks).
+- `python -m backend.tests.test_policy` → **11/11 passed**.
 - Key audit fixes also applied: removed duplicate `st.set_page_config()` crash in `officer_screen.py`, fixed `requirements.txt` (`google-genai`, `numpy`, `pillow` added; unused bloat removed), implemented per-department `[telegram_routes]` in `notify.py`, added Supabase `.range()` pagination helper, expanded PII redaction (phone/email/Aadhaar/PAN), stopped public Langfuse trace PII leakage & excluded protected complaints from external embeddings/briefings, added fail-open Langfuse fallback, re-verified admin profile on every `/admin` load, and fixed clique-based duplicate matching + locality normalization + officer SLA calculation.
 - Supabase migration DDL for all new tables is ready in `sql/07_hackfusion_extensions.sql` (not auto-executed).

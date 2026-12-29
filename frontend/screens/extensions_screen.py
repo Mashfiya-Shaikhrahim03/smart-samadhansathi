@@ -157,7 +157,7 @@ def _ext1_policy_tab():
             st.success(f"All required schema fields for **{c001['policy_version']}** are satisfied.")
 
     # Batch verification against mock_data policy_cases.csv
-    with st.expander("Batch Check Against `mock_data/V*/policy_cases.csv` (8,000 examples per version, zero LLM calls)"):
+    with st.expander("Batch Check Against `backend/mock_data/V*/policy_cases.csv` (8,000 examples per version, zero LLM calls)"):
         bc1, bc2 = st.columns([1, 2])
         bver = bc1.selectbox("Select dataset version", ["V2", "V3", "V4"], key="batch_ver")
         sample_n = bc2.select_slider("Rows to evaluate", options=[200, 1000, 4000, 8000], value=8000)

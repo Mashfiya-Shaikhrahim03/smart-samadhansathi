@@ -22,7 +22,7 @@ from backend.services.ext_store import append_case_history, get_conn, utc_now_is
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 V1_DIR = ROOT / "backend" / "data" / "raw"
-MOCK_DIR = ROOT / "mock_data"
+MOCK_DIR = ROOT / "backend" / "mock_data"
 DEMO_DATE = date(2026, 12, 29)
 VALID_FIELD_TYPES = {"text", "integer", "boolean", "enum"}
 VALID_EVIDENCE_MODES = {"standard", "before_after", "officer_note"}
