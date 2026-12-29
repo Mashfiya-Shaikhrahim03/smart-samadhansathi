@@ -52,21 +52,9 @@ from backend.services.verification import (
     list_verifications,
     save_verification,
 )
-from frontend.theme import inject_theme, render_gov_ribbon, render_page_banner
+from frontend.theme import inject_theme, render_page_banner, render_topbar
 
-CSS = """
-<style>
-[data-testid="stAppViewContainer"] { background: #F3F6FA; }
-[data-testid="stMainBlockContainer"] { max-width: 1220px; padding-top: 1.5rem; padding-bottom: 2rem; }
-.hf-banner {
-    background: linear-gradient(120deg, #173B65, #24568A);
-    border-radius: 12px; padding: 20px 24px; color: #FFFFFF;
-    border-bottom: 4px solid #E69A35; margin-bottom: 18px;
-}
-.hf-banner h2 { margin: 0 0 4px 0; color: #FFFFFF !important; }
-.hf-banner p { margin: 0; color: #DCE8F6; font-size: 13px; }
-</style>
-"""
+
 
 
 def _ext1_policy_tab():
@@ -561,14 +549,15 @@ def _ext7_escalation_tab():
 def extensions_screen():
     seed_all_demos()
     inject_theme()
-    render_gov_ribbon("GOVERNMENT OF MAHARASHTRA · HACKFUSION 4.0 EXTENSIONS LAB")
-    render_page_banner(
-        "HackFusion 4.0 · All 7 Required Extensions",
-        "Live Policy & Schema Updates (V1–V4) · Adversarial Firewall · Multi-Dept Tasks & Loop Breaker · Field Photo Anti-Spoofing · Offline Idempotent Queue · Recurring Hotspots · Escalation Timeline",
-    )
-    if st.button("← Back to Home"):
+    render_topbar("GOVERNMENT OF MAHARASHTRA · HACKFUSION 4.0 EXTENSIONS LAB")
+    if st.button("← Home", key="ext_back_home"):
         st.session_state["nav_target"] = "home"
         st.rerun()
+    render_page_banner(
+        "HACKFUSION 4.0 / ALL 7 REQUIRED EXTENSIONS",
+        "Extensions Lab",
+        "Live Policy (V1–V4) · Adversarial Firewall · Task DAG & Loop Breaker · Photo Anti-Spoofing · Offline Queue · Hotspots · Escalation Timeline",
+    )
 
     tabs = st.tabs([
         "01 Live Policy",

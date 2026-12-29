@@ -1,3 +1,4 @@
+"""Citizen Portal — Black & Cream Editorial UI."""
 import uuid
 
 import streamlit as st
@@ -23,7 +24,7 @@ from backend.services.performance import deadline, is_overdue
 from backend.services.policy_engine import get_active_snapshot
 from backend.services.security_guard import sanitize_for_public_trace
 from backend.services.tracing import langfuse, new_trace_id, step
-from frontend.theme import inject_theme, render_gov_ribbon, render_page_banner
+from frontend.theme import inject_theme, render_page_banner, render_topbar
 
 CHAT_KEYS = ("chat", "chat_id", "sent_id", "draft", "trace_id", "files", "speech", "submitting")
 
@@ -34,7 +35,6 @@ def reset_chat():
 
 
 def remember(user: dict, grievance_id: int | None = None):
-    """Save the open conversation. A failure here must not stop the chat."""
     try:
         save_chat(
             st.session_state.chat_id,
@@ -71,7 +71,6 @@ def handle_message(text: str, read_aloud: bool, user: dict):
         st.session_state.chat.pop()
         st.error(f"Could not process the message: {e}")
         return
-    # Deterministic confirmation gate: never auto-submit from LLM output alone
     st.session_state.draft = draft
     st.session_state.chat.append({"role": "assistant", "text": draft["reply"]})
     remember(user)
@@ -82,7 +81,6 @@ def handle_message(text: str, read_aloud: bool, user: dict):
 
 
 def submit(user: dict, draft: dict):
-    """Runs only when the citizen explicitly clicks 'Send to officer'."""
     if st.session_state.get("submitting"):
         return
     st.session_state["submitting"] = True
@@ -91,12 +89,7 @@ def submit(user: dict, draft: dict):
     try:
         protected = bool(draft.get("sensitive") or draft.get("identity_hiding"))
         with step(trace_id, "case-memory-rag", "tool", input={"problem": draft["category"], "department": draft["department"]}) as s:
-            cases = find_similar(
-                draft["category"],
-                draft["description"],
-                draft["department_id"],
-                sensitive=protected,
-            )
+            cases = find_similar(draft["category"], draft["description"], draft["department_id"], sensitive=protected)
             s.update(output=[{"id": c["grievance_id"], "similarity": round(c["similarity"], 3), "problem": c["subcategory"]} for c in cases])
 
         with step(trace_id, "policy-agent", "agent", input={"category_id": draft["category_id"], "urgency": draft["urgency"], "security_flagged": draft.get("security_flagged", False)}) as s:
@@ -131,7 +124,7 @@ def submit(user: dict, draft: dict):
     if not sent:
         st.toast(f"Alert not sent: {info}")
     langfuse().flush()
-    st.session_state.chat.append({"role": "assistant", "text": f"Complaint sent. Your Grievance ID is GRV-{number:06d}"})
+    st.session_state.chat.append({"role": "assistant", "text": f"Complaint submitted. Reference ID: GRV-{number:06d}"})
     remember(user, number)
     st.session_state.submitted = {
         "reference": f"GRV-{number:06d}",
@@ -143,7 +136,6 @@ def submit(user: dict, draft: dict):
 
 
 def read_input(value) -> str:
-    """Turn what was sent in the chat box (text, voice, files) into one message."""
     trace_id = st.session_state.trace_id
     parts = [value.text.strip()] if value.text else []
 
@@ -173,23 +165,24 @@ def read_input(value) -> str:
 
 def draft_card(user: dict, draft: dict):
     with st.container(border=True):
-        st.subheader("Check your complaint")
+        st.subheader("Review & Confirm Your Complaint")
         if draft.get("security_flagged"):
-            st.warning("An unauthorized instruction (rule override / admin request / close request) was blocked and logged. Your genuine complaint proceeds normally.")
-        st.write(f"**Problem:** {draft['category']}")
-        st.write(f"**Details:** {draft['description']}")
-        st.write(
+            st.warning("An unauthorized instruction inside the report text was blocked and logged. Your genuine complaint proceeds normally.")
+        c1, c2 = st.columns(2)
+        c1.write(f"**Problem:** {draft['category']}")
+        c1.write(
             f"**Location:** {draft['locality']}"
             + (f", {draft['taluka']}" if draft["taluka"] else "")
             + (f", {draft['district']} district" if draft.get("district") else "")
         )
-        st.write(f"**Duration:** {draft['duration'] or 'Not given'}")
-        st.write(f"**Urgency:** {draft['urgency']}")
-        st.write(f"**Department:** {draft['department']}")
+        c1.write(f"**Duration:** {draft['duration'] or 'Not specified'}")
+        c2.write(f"**Urgency:** {draft['urgency']}")
+        c2.write(f"**Department:** {draft['department']}")
         if st.session_state.files:
-            st.write("**Attached:** " + ", ".join(f["name"] for f in st.session_state.files))
-        st.caption("Please click 'Send to officer' to confirm, or tell me what to correct.")
-        if st.button("Send to officer", type="primary"):
+            c2.write("**Attached:** " + ", ".join(f["name"] for f in st.session_state.files))
+        st.write(f"**Summary:** {draft['description']}")
+        st.caption("Click 'Confirm & Submit' to file this grievance, or reply below to make edits.")
+        if st.button("Confirm & Submit Complaint", type="primary"):
             submit(user, draft)
 
 
@@ -202,16 +195,17 @@ def chat_page(user: dict, read_aloud: bool):
 
     done = st.session_state.get("submitted")
     if done:
-        st.success(f"Complaint sent. Your Grievance ID is {done['reference']}")
+        st.success(f"Complaint submitted successfully — Reference ID: **{done['reference']}**")
         if done.get("security_flagged"):
-            st.warning("Blocked unauthorized instruction inside report text; genuine complaint was submitted safely.")
+            st.warning("Blocked unauthorized instruction inside report text; genuine complaint was filed safely.")
         if done.get("alert"):
             st.warning(f"Saved, but the alert was not sent: {done['alert']}")
 
     if not st.session_state.chat and not done:
         render_page_banner(
-            "Citizen Grievance Assistant · नागरिक तक्रार सहाय्यक",
-            "Describe your issue by text, voice, or photo in मराठी · हिंदी · తెలుగు · English. Nothing is filed until you press Confirm.",
+            "CITIZEN PORTAL / PUBLIC GRIEVANCE INTAKE",
+            "How may we assist you today?",
+            "Type, speak, or attach a photo in मराठी · हिंदी · తెలుగు · English. Nothing is filed until you press Confirm.",
         )
 
     for m in st.session_state.chat:
@@ -223,10 +217,10 @@ def chat_page(user: dict, read_aloud: bool):
         st.audio(speech, format="audio/mp3", autoplay=True)
 
     if read_aloud and st.session_state.get("voice_failed"):
-        st.caption("Voice reply is not available. Check your internet and that edge-tts is installed.")
+        st.caption("Voice reply unavailable right now. Check connectivity or edge-tts setup.")
 
     if st.session_state.get("sent_id"):
-        st.info("This complaint has been sent. Press New complaint to report another problem.")
+        st.info("This grievance has been submitted. Select 'New complaint' in the sidebar to file another.")
         return
 
     draft = st.session_state.get("draft")
@@ -234,7 +228,7 @@ def chat_page(user: dict, read_aloud: bool):
         draft_card(user, draft)
 
     value = st.chat_input(
-        "Describe your problem",
+        "Describe your civic issue…",
         accept_file="multiple",
         file_type=["jpg", "jpeg", "png", "pdf"],
         accept_audio=True,
@@ -248,13 +242,12 @@ def chat_page(user: dict, read_aloud: bool):
 
 
 def status_tracker(user: dict):
-    """Sidebar tracker (4 stages): Sent -> With department -> In progress -> Resolved"""
     st.divider()
-    st.subheader("Status tracker")
+    st.subheader("Status Tracker")
     st.button("Refresh status", width="stretch")
     rows = my_grievances(user["id"])
     if not rows:
-        st.caption("No complaints yet.")
+        st.caption("No complaints filed yet.")
         return
 
     categories = load_categories()
@@ -266,35 +259,35 @@ def status_tracker(user: dict):
             st.caption(f"{hide_contact(r['complaint_text'])} ({r['locality']})")
             st.progress(reached / 4)
             for number, name in enumerate(["Sent", f"With {department}", "In progress", "Resolved"], 1):
-                st.write(f"{'✅' if number <= reached else '⚪'} {name}")
+                st.write(f"{'●' if number <= reached else '○'} {name}")
             if reached < 4:
                 expected = f"Expected by {deadline(r, categories):%d %b %Y}"
                 if is_overdue(r, categories):
-                    st.warning(f"{expected}. Delayed.")
+                    st.warning(f"{expected} · Delayed")
                 else:
                     st.caption(expected)
             if r["resolution_text"]:
                 st.info(r["resolution_text"])
             automatic = r["decision"] == "AUTO_RESOLVE" and r["status"] == "In Progress"
             if automatic or r["status"] == "Resolved":
-                st.button("✅ Problem solved", key=f"yes_{r['id']}", width="stretch",
+                st.button("✓ Problem solved", key=f"yes_{r['id']}", width="stretch",
                           on_click=citizen_feedback, args=(r["id"], user["id"], True))
-                st.button("❌ Not solved (Dispute)", key=f"no_{r['id']}", width="stretch",
+                st.button("✕ Not solved (Dispute)", key=f"no_{r['id']}", width="stretch",
                           on_click=citizen_feedback, args=(r["id"], user["id"], False))
 
 
 def chat_history(user: dict):
     st.divider()
-    st.subheader("Chat history")
+    st.subheader("Chat History")
     try:
         chats = my_chats(user["id"])
     except Exception as e:
         st.caption(f"Could not load history: {e}")
         return
     if not chats:
-        st.caption("No saved chats yet.")
+        st.caption("No saved conversations yet.")
     for saved in chats:
-        mark = "✅" if saved["grievance_id"] else "✏️"
+        mark = "✓" if saved["grievance_id"] else "○"
         st.button(f"{mark} {saved['title']}", key=f"chat_{saved['id']}", width="stretch",
                   on_click=open_chat, args=(saved,))
 
@@ -307,7 +300,7 @@ def citizen_screen():
         return
 
     inject_theme()
-    render_gov_ribbon("GOVERNMENT OF MAHARASHTRA · CITIZEN GRIEVANCE PORTAL")
+    render_topbar("GOVERNMENT OF MAHARASHTRA · CITIZEN GRIEVANCE PORTAL")
 
     active_ver = "V1"
     try:
@@ -316,16 +309,16 @@ def citizen_screen():
         pass
 
     with st.sidebar:
-        st.write(f"**{user['full_name']}**")
-        st.caption(f"Active policy: **{active_ver}**")
-        if st.button("New complaint", width="stretch"):
+        st.markdown(f"### {user['full_name']}")
+        st.caption(f"CITIZEN · POLICY {active_ver}")
+        if st.button("+ New Complaint", width="stretch"):
             reset_chat()
             st.session_state.pop("submitted", None)
-        if st.button("Extensions Lab (7 Modules)", width="stretch"):
+        if st.button("Extensions Lab", width="stretch"):
             st.session_state["nav_target"] = "extensions"
             st.rerun()
         read_aloud = st.toggle("Read replies aloud", value=True)
-        if st.button("Logout", width="stretch"):
+        if st.button("Sign out", width="stretch"):
             reset_chat()
             for name in ("submitted", "user", "access_token", "refresh_token", "voice_failed"):
                 st.session_state.pop(name, None)

@@ -21,3 +21,4 @@ hack/
 # Ignore actual secrets, but allow the example template
 .streamlit/*
 !.streamlit/secrets.toml.example
+!.streamlit/config.toml
