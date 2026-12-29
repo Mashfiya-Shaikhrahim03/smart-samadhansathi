@@ -207,6 +207,42 @@ def init_schema(conn: sqlite3.Connection):
             note            TEXT DEFAULT '',
             updated_at      TEXT NOT NULL
         );
+
+        CREATE TABLE IF NOT EXISTS agent_runs (
+            run_id          TEXT PRIMARY KEY,
+            case_id         TEXT,
+            language        TEXT NOT NULL,
+            outcome         TEXT NOT NULL,
+            provider        TEXT NOT NULL,
+            steps_json      TEXT NOT NULL,
+            policy_json     TEXT NOT NULL,
+            rag_json        TEXT NOT NULL,
+            duplicates_json TEXT NOT NULL,
+            total_ms        REAL NOT NULL,
+            created_at      TEXT NOT NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS work_orders (
+            work_order_id   TEXT PRIMARY KEY,
+            case_id         TEXT NOT NULL,
+            department_id   TEXT NOT NULL,
+            department_name TEXT NOT NULL,
+            webhook_id      TEXT,
+            status          TEXT NOT NULL,
+            payload_json    TEXT NOT NULL,
+            created_at      TEXT NOT NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS notification_outbox (
+            id              INTEGER PRIMARY KEY AUTOINCREMENT,
+            case_id         TEXT,
+            channel         TEXT NOT NULL,
+            recipient_role  TEXT NOT NULL,
+            subject         TEXT NOT NULL,
+            body_masked     TEXT NOT NULL,
+            delivery_status TEXT NOT NULL,
+            created_at      TEXT NOT NULL
+        );
         """
     )
     conn.commit()

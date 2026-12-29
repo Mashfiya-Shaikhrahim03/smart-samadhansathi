@@ -1,29 +1,29 @@
-# Frontend (voice input needs st.audio_input)
-streamlit
+# Web API & server (serves FastAPI /api/v1/* + Black & Cream SPA)
+fastapi
+uvicorn
+python-multipart
+pydantic
+python-dotenv
+httpx
 
-# Data handling and image verification
+# Agent orchestration & observability
+langgraph
+langfuse
+
+# Data & image verification
 pandas
 numpy
 pillow
-python-dotenv
 
-# LLM and speech-to-text (main engine)
+# AI providers & voice
 groq
-
-# Google Gemini (backup LLM, attachment reading, embeddings)
 google-genai
-
-# Text-to-speech (main engine)
 edge-tts
 
-# Observability / tracing
-langfuse
-
-# Database and auth
+# Database & HTTP alerts
 supabase
-
-# Telegram alerts and HTTP calls
 requests
 
-# Testing
+# Legacy streamlit compatibility & testing
+streamlit
 pytest
