@@ -1,34 +1,11 @@
-# Frontend (use a recent version: voice input needs st.audio_input)
+# Smart SamadhanSathi — Streamlit Community Cloud dependencies
 streamlit
-
-# Backend API
-fastapi
-uvicorn
-
-# Data validation and settings
-pydantic
-python-dotenv
-pandas
-
-# LLM and speech-to-text (main engine)
-groq
-
-# Text-to-speech (main engine)
-edge-tts
-
-# Agent workflow and tracing
-langgraph
-langfuse
-
-# Embeddings and clustering (installs PyTorch, large download)
-sentence-transformers
-scikit-learn
-
-# Database and auth
 supabase
-
-# Telegram alerts and Bhashini calls (speech-to-text backup)
+groq
+google-genai
+edge-tts
+langfuse
 requests
-
-# Development
-pytest
+Pillow
+numpy
+pandas
