@@ -12,7 +12,7 @@
 | `01_Source_Code/Database/` | `sql/00_read_me_first.md` through `06_case_memory.sql` + optional RLS-hardened `07_extensions_schema.sql` (not required to run) |
 | `01_Source_Code/Other_Files/` | `.streamlit/secrets.toml.example`, `requirements.txt`, `.gitignore`, `evaluation_results.csv`, `READINESS_REPORT.md`, `RUN_FROM_STRUCTURE.md` |
 | `02_Documentation/` | `README.md`, `Project_Overview.pdf`, `Architecture_Diagram.png` |
-| `03_Demo/Screenshots/` | Demo screenshots directory *(see note inside)* |
+| `03_Demo/Screenshots/` | 8 live screenshots: Home, Citizen Draft, Officer Dashboard, Admin Live Policy, Demo Tools, Telegram Alert & Langfuse Traces *(embedded in `03_Demo/Screenshots/README.md`)* |
 | `04_Test_Cases/` | `Test_Cases.pdf` + `Sample_Test_Data/` (test suites, CSVs, `sample_photos/`, organizer `moc_data/`) |
 | `05_Presentation/` | `Project_Presentation.pptx` |
 | `06_Setup_Instructions/` | `Installation_Guide.md`, `Requirements.txt`, `Environment_Configuration.md` |
