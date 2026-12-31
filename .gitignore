@@ -1,0 +1,18 @@
+.env
+.vscode
+
+*.pyc
+.DS_Store
+
+__pycache__/
+
+
+__init__.py
+
+data/*.db*
+data/evidence_index.json
+hack/
+
+# Ignore actual secrets, but allow the example template
+.streamlit/*
+!.streamlit/secrets.toml.example
